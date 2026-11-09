@@ -20,20 +20,26 @@ export default function Home() {
     <section className="flex flex-col items-center justify-center font-bold gap-2">
       <h2 className="text-4xl">Everything you need for your translation project</h2>
       <div className="grid grid-cols-1 mt-4 gap-5 w-full">
-        <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
-          <img src="/Files.jpg" alt="community Pic" className="block w-full h-auto"/>
+        <div className="relative p-4 mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
+          <div className="w-100 h-95">
+               <img src="/Files.jpg" alt="community Pic" className="block w-full h-auto"/>
+          </div>
           <div className="absolute text-4xl right-35 top-40">
            Create Projekts
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
+           <div className="w-100 h-95">
           <img src="/Library.jpg" alt="community Pic" className="block w-full h-auto"/>
+          </div>
           <div className="absolute text-4xl right-30 top-40">
             Language Libraries
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
-          <img src="/onlineCommunity.jpg" alt="community Pic" className="block w-full h-auto"/>
+           <div className="w-100 h-95">
+            <img src="/onlineCommunity.jpg" alt="community Pic" className="block w-full h-auto"/>
+          </div>
           <div className="absolute text-4xl right-15 top-40">
             Translation Community
           </div>

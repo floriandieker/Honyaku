@@ -1,4 +1,3 @@
-import { string } from "yup";
 
 export type Post = {
   slug: string;

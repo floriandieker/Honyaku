@@ -21,19 +21,19 @@ export default function Home() {
       <h2 className="text-4xl">Everything you need for your translation project</h2>
       <div className="grid grid-cols-1 mt-4 gap-5 w-full">
         <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
-          <img src="/Files.png" alt="community Pic" className="object-cover h-95"/>
+          <img src="/Files.jpg" alt="community Pic" className="block w-full h-auto"/>
           <div className="absolute text-4xl right-35 top-40">
            Create Projekts
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
-          <img src="/Library.png" alt="community Pic" className="object-cover h-95"/>
+          <img src="/Library.jpg" alt="community Pic" className="block w-full h-auto"/>
           <div className="absolute text-4xl right-30 top-40">
             Language Libraries
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
-          <img src="/onlineCommunity.png" alt="community Pic" className="object-cover h-95"/>
+          <img src="/onlineCommunity.jpg" alt="community Pic" className="block w-full h-auto"/>
           <div className="absolute text-4xl right-15 top-40">
             Translation Community
           </div>

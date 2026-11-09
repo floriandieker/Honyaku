@@ -1,0 +1,67 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  projects       Project[]
+  communityPosts CommunityPost[]
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  projectName String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   String
+
+  user  User   @relation(fields: [createdBy], references: [id])
+  pages Page[]
+}
+
+model Page {
+  id           String        @id @default(cuid())
+  pageNumber   Int
+  imageUrl     String
+  projectId    String
+  project      Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  translations Translation[]
+
+  @@unique([projectId, pageNumber])
+}
+
+model CommunityPost {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  authorId  String
+
+  author User @relation(fields: [authorId], references: [id])
+}
+
+model Translation {
+  id             String   @id @default(cuid())
+  originalText   String
+  translatedText String
+  language       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  pageId         String
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, language])
+}

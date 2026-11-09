@@ -31,9 +31,6 @@ export async function HeaderContent() {
                         <li className={!session ? "hidden" : "block"}>
                             <NavItems href="/projects">Projects</NavItems>
                         </li>
-                        <li className={!session ? "hidden" : "block"}>
-                            <NavItems href="/community">Community</NavItems>
-                        </li>
                         <li>
                             <NavItems href="/language-libraries">Language libraries</NavItems>
                         </li>

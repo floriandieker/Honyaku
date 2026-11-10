@@ -1,0 +1,503 @@
+
+'use client'
+
+import { Trash, Pencil, Check, X } from "lucide-react"
+import { useRef, useState, useEffect } from "react"
+import { ProjectVisibility } from '@/app/generated/prisma/client'
+import {
+    renameProject,
+    updateProjectVisibility,
+    uploadPageImage,
+    updatePage,
+    deletePageFromDatabase,
+    updatePageNumber
+} from "./actions"
+
+type SavedPage = {
+    id: string
+    pageNumber: number
+    imageUrl: string
+    originalText: string
+    translatedText: string
+    translationLanguage: string
+}
+
+type ProjectEditorProps = {
+    projectId: string
+    projectName: string
+    visibility: ProjectVisibility
+    initialPages: SavedPage[]
+}
+
+export default function ProjectEditor({
+    projectId,
+    projectName,
+    visibility,
+    initialPages
+}: ProjectEditorProps) {
+
+    const [selectedFile, setSelectedFile] = useState<File | null>(null)
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+    const [selectedPageImageUrl, setSelectedPageImageUrl] = useState<string | null>(null)
+    const [selectedPageId, setSelectedPageId] = useState<string | null>(null)
+
+    const [originalText, setOriginalText] = useState("")
+    const [translatedText, setTranslatedText] = useState("")
+    const [translationLanguage, setTranslationLanguage] = useState("EN")
+
+    const [savedPages, setSavedPages] = useState<SavedPage[]>(initialPages)
+    const [projectVisibility, setProjectVisibility] = useState(visibility)
+
+    const [isEditingProjectName, setIsEditingProjectName] = useState(false)
+    const [editedProjectName, setEditedProjectName] = useState(projectName)
+    const [currentProjectName, setCurrentProjectName] = useState(projectName)
+
+    const [editingPageId, setEditingPageId] = useState<string | null>(null)
+    const [editedPageNumber, setEditedPageNumber] = useState("")
+
+    const [isSavingPage, setIsSavingPage] = useState(false)
+
+    const fileInputRef = useRef<HTMLInputElement>(null)
+
+    useEffect(() => {
+        if (!selectedFile) {
+            setPreviewUrl(null)
+            return
+        }
+
+        const url = URL.createObjectURL(selectedFile)
+        setPreviewUrl(url)
+
+        return () => {
+            URL.revokeObjectURL(url)
+        }
+    }, [selectedFile])
+
+    function selectPageForEditing(page: SavedPage) {
+        setSelectedPageId(page.id)
+        setSelectedPageImageUrl(page.imageUrl)
+
+        setSelectedFile(null)
+        setOriginalText(page.originalText)
+        setTranslatedText(page.translatedText)
+        setTranslationLanguage(page.translationLanguage)
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = ""
+        }
+    }
+
+    async function savePage() {
+        if (!selectedPageId && !selectedFile) {
+            alert("Please select an image.")
+            return
+        }
+
+        setIsSavingPage(true)
+
+        try {
+            if (selectedPageId) {
+                const result = await updatePage(
+                    projectId,
+                    selectedPageId,
+                    selectedFile,
+                    originalText,
+                    translatedText,
+                    translationLanguage
+                )
+
+                if ("error" in result) {
+                    alert(result.error)
+                    return
+                }
+
+                setSavedPages((prev) =>
+                    prev.map((page) =>
+                        page.id === selectedPageId ? result.page : page
+                    )
+                )
+
+            } else if (selectedFile) {
+                const result = await uploadPageImage(
+                    projectId,
+                    selectedFile,
+                    originalText,
+                    translatedText,
+                    translationLanguage
+                )
+
+                if ("error" in result) {
+                    alert(result.error)
+                    return
+                }
+
+                setSavedPages((prev) => [...prev, result.page])
+            }
+
+            clearInput()
+
+        } catch (error) {
+            console.error("Error saving page:", error)
+            alert("An error occurred while saving the page.")
+        } finally {
+            setIsSavingPage(false)
+        }
+    }
+
+    async function deletePage(id: string) {
+        const confirmed = confirm("Do you really want to delete this page?")
+
+        if (!confirmed) return
+
+        try {
+            const result = await deletePageFromDatabase(projectId, id)
+
+            if ("error" in result) {
+                alert(result.error)
+                return
+            }
+
+            setSavedPages((prev) =>
+                prev.filter((page) => page.id !== id)
+            )
+
+            if (selectedPageId === id) {
+                clearInput()
+            }
+
+            if (editingPageId === id) {
+                setEditingPageId(null)
+            }
+
+        } catch (error) {
+            console.error("Error deleting page:", error)
+            alert("An error occurred while deleting the page.")
+        }
+    }
+
+    async function savePageNumber(pageId: string) {
+        const newNumber = Number(editedPageNumber)
+
+        if (!Number.isInteger(newNumber) || newNumber < 1) {
+            alert("Please enter a valid page number.")
+            return
+        }
+
+        const numberAlreadyExists = savedPages.some(
+            savedPage =>
+                savedPage.id !== pageId &&
+                savedPage.pageNumber === newNumber
+        )
+
+        if (numberAlreadyExists) {
+            alert("This page number is already in use.")
+            return
+        }
+
+        try {
+            const result = await updatePageNumber(
+                projectId,
+                pageId,
+                newNumber
+            )
+
+            if ("error" in result) {
+                alert(result.error)
+                return
+            }
+
+            setSavedPages(prev =>
+                prev.map(savedPage =>
+                    savedPage.id === pageId
+                        ? { ...savedPage, pageNumber: result.pageNumber }
+                        : savedPage
+                )
+            )
+
+            setEditingPageId(null)
+
+        } catch (error) {
+            console.error("Error updating page number:", error)
+            alert("An error occurred while updating the page number.")
+        }
+    }
+
+    function clearInput() {
+        setSelectedFile(null)
+        setSelectedPageId(null)
+        setSelectedPageImageUrl(null)
+
+        setOriginalText("")
+        setTranslatedText("")
+        setTranslationLanguage("EN")
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = ""
+        }
+    }
+
+    async function saveProjectName() {
+        const result = await renameProject(projectId, editedProjectName)
+
+        if (result.error) {
+            alert(result.error)
+            return
+        }
+
+        setCurrentProjectName(editedProjectName.trim())
+        setIsEditingProjectName(false)
+    }
+
+    async function saveChanges() {
+        const name = currentProjectName.trim()
+
+        const nameResult = await renameProject(projectId, name)
+
+        if (nameResult.error) {
+            alert(nameResult.error)
+            return
+        }
+
+        const visibilityResult = await updateProjectVisibility(
+            projectId,
+            projectVisibility
+        )
+
+        if (visibilityResult.error) {
+            alert(visibilityResult.error)
+            return
+        }
+
+        alert('Changes saved successfully!')
+    }
+
+    return (
+        <main className="flex-1 p-2">
+            <div className="flex flex-col items-center justify-center w-full gap-2.5">
+
+                <div className="flex items-center gap-2">
+                    {isEditingProjectName ? (
+                        <div className="flex items-center gap-2">
+                            <input
+                                type="text"
+                                value={editedProjectName}
+                                onChange={(e) => setEditedProjectName(e.target.value)}
+                                className="border-2 rounded p-1"
+                            />
+
+                            <button
+                                type="button"
+                                onClick={saveProjectName}
+                                className="bg-green-400 rounded p-2"
+                            >
+                                <Check size={20} />
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setEditedProjectName(currentProjectName)
+                                    setIsEditingProjectName(false)
+                                }}
+                                className="bg-red-500 rounded p-2"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-2">
+                            <h1>{currentProjectName}</h1>
+
+                            <button
+                                type="button"
+                                onClick={() => setIsEditingProjectName(true)}
+                                aria-label="Rename project"
+                            >
+                                <Pencil size={18} />
+                            </button>
+                        </div>
+                    )}
+                </div>
+
+                <div className="flex items-center gap-2 p-4">
+                    <select
+                        id="project-visibility"
+                        value={projectVisibility}
+                        onChange={(e) =>
+                            setProjectVisibility(e.target.value as ProjectVisibility)
+                        }
+                        className="border-2 rounded p-2"
+                    >
+                        <option value="PRIVATE">Private</option>
+                        <option value="PUBLIC">Public</option>
+                    </select>
+
+                    <select
+                        id="translation-language"
+                        value={translationLanguage}
+                        onChange={(e) => setTranslationLanguage(e.target.value)}
+                        className="border-2 rounded p-2"
+                    >
+                        <option value="EN">English</option>
+                        <option value="JA">Japanese</option>
+                        <option value="DE">German</option>
+                    </select>
+                </div>
+
+                <div className="flex gap-2.5 p-4">
+                    <label
+                        htmlFor="page-upload"
+                        className="flex w-160 h-150 border-2 items-center justify-center overflow-hidden relative cursor-pointer"
+                    >
+                        {previewUrl || selectedPageImageUrl ? (
+                            <img
+                                src={previewUrl ?? selectedPageImageUrl ?? ""}
+                                alt="Selected page"
+                                className="w-full h-full object-contain"
+                            />
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <span className="font-bold text-4xl">+</span>
+                                <span>ad a page</span>
+                            </div>
+                        )}
+
+                        <input
+                            ref={fileInputRef}
+                            id="page-upload"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+                            className="hidden"
+                        />
+                    </label>
+
+                    <div className="flex gap-2">
+                        <textarea
+                            placeholder="Original text"
+                            value={originalText}
+                            onChange={(e) => setOriginalText(e.target.value)}
+                            className="border-2 w-85 p-4"
+                        />
+
+                        <textarea
+                            placeholder="Translation"
+                            value={translatedText}
+                            onChange={(e) => setTranslatedText(e.target.value)}
+                            className="border-2 w-85 p-4"
+                        />
+                    </div>
+                </div>
+
+                <div className="flex gap-2">
+                    <button
+                        type="button"
+                        onClick={savePage}
+                        disabled={isSavingPage}
+                        className="bg-green-400 w-28 rounded-lg font-bold disabled:opacity-50"
+                    >
+                        {isSavingPage
+                            ? "Saving..."
+                            : selectedPageId
+                                ? "Update page"
+                                : "Save page"}
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={clearInput}
+                        className="bg-red-600 w-24 flex gap-1 rounded-lg p-2 font-bold"
+                    >
+                        <Trash />
+                        <span>Delete</span>
+                    </button>
+                </div>
+
+                <div className="flex flex-wrap w-full gap-4 mt-4">
+                    {[...savedPages]
+                        .sort((a, b) => a.pageNumber - b.pageNumber)
+                        .map((page) => (
+                            <div
+                                key={page.id}
+                                className="flex flex-col items-center gap-2 w-40"
+                            >
+                                <img
+                                    src={page.imageUrl}
+                                    alt={`Page ${page.pageNumber}`}
+                                    onClick={() => selectPageForEditing(page)}
+                                    className={`w-full h-48 object-contain border-2 rounded cursor-pointer ${
+                                        selectedPageId === page.id
+                                            ? "border-blue-500"
+                                            : ""
+                                    }`}
+                                />
+
+                                <div className="flex items-center gap-2">
+                                    {editingPageId === page.id ? (
+                                        <>
+                                            <input
+                                                type="number"
+                                                value={editedPageNumber}
+                                                onChange={(e) => setEditedPageNumber(e.target.value)}
+                                                className="border-2 rounded w-16 p-1"
+                                            />
+
+                                            <button
+                                                type="button"
+                                                onClick={() => savePageNumber(page.id)}
+                                                aria-label="Save page number"
+                                            >
+                                                <Check size={16} />
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => setEditingPageId(null)}
+                                                aria-label="Cancel editing"
+                                            >
+                                                <X size={16} />
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <p className="font-bold">
+                                                Page {page.pageNumber}
+                                            </p>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setEditingPageId(page.id)
+                                                    setEditedPageNumber(String(page.pageNumber))
+                                                }}
+                                                aria-label="Rename page"
+                                            >
+                                                <Pencil size={16} />
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => deletePage(page.id)}
+                                    className="bg-red-600 p-2 rounded-lg"
+                                >
+                                    <Trash />
+                                </button>
+                            </div>
+                        ))}
+                </div>
+
+                <button
+                    type="button"
+                    onClick={saveChanges}
+                    className="bg-green-400 rounded-lg p-2 font-bold"
+                >
+                    Save changes
+                </button>
+
+            </div>
+        </main>
+    )
+}

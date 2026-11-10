@@ -1,145 +1,150 @@
 
 'use client'
 
-import { Trash } from "lucide-react"
-import { useRef, useState } from "react"
+import { createProject } from "./actions"
+import { X } from "lucide-react"
+import { useRef, useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 
-type SavedPage = {
-    id: string
-    imageUrl: string
-    text: string
-}
+export default function CreateProject() {
+    const router = useRouter()
 
-export default function Community(){
+    const [coverImage, setCoverImage] = useState<File | null>(null)
+    const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null)
 
-    const [selectedFile, setSelectedFile] = useState<File | null>(null)
-    const [pageText, setPageText] = useState("")
-    const [savedPages, setSavedPages] = useState<SavedPage[]>([])
+    const coverInputRef = useRef<HTMLInputElement>(null)
 
-    const fileInputRef = useRef<HTMLInputElement>(null)
+    const [projectName, setProjectName] = useState("")
+    const [visibility, setVisibility] = useState<"PUBLIC" | "PRIVATE">("PRIVATE")
 
-    function savePage() {
-        if (!selectedFile) return
-
-        const newPage: SavedPage = {
-            id: crypto.randomUUID(),
-            imageUrl: URL.createObjectURL(selectedFile),
-            text: pageText
+    useEffect(() => {
+        if (!coverImage) {
+            setCoverPreviewUrl(null)
+            return
         }
 
-        setSavedPages([...savedPages, newPage])
+        const url = URL.createObjectURL(coverImage)
+        setCoverPreviewUrl(url)
 
-        setSelectedFile(null)
-        setPageText("")
+        return () => {
+            URL.revokeObjectURL(url)
+        }
+    }, [coverImage])
 
-        if (fileInputRef.current) {
-            fileInputRef.current.value = ""
+    async function handleCreateProject() {
+        const result = await createProject(
+            projectName,
+            visibility,
+            coverImage
+        )
+
+        if (result.error) {
+            alert(result.error)
+            return
+        }
+
+        console.log("Project ID:", result.projectId)
+        router.push(`/projects/${result.projectId}/edit`)
+    }
+
+    function clearCoverImage() {
+        setCoverImage(null)
+
+        if (coverInputRef.current) {
+            coverInputRef.current.value = ""
         }
     }
 
-    function deletePage(id: string) {
-        const page = savedPages.find(page => page.id === id)
+    return (
+        <main className="flex-1 p-2">
+            <div className="flex flex-col items-center justify-center w-full gap-4">
 
-        if (page) {
-            URL.revokeObjectURL(page.imageUrl)
-        }
+                <div className="flex flex-col sm:flex-row gap-6 items-start">
 
-        setSavedPages(savedPages.filter(page => page.id !== id))
-    }
+                    {/* Project cover */}
+                    <div className="flex flex-col items-center gap-2">
+                        <h2 className="font-bold">Project cover</h2>
 
-    function clearInput() {
-        setSelectedFile(null)
-        setPageText("")
+                        <label
+                            htmlFor="cover-upload"
+                            className="flex w-64 h-40 border-2 rounded-lg items-center justify-center overflow-hidden relative cursor-pointer"
+                        >
+                            {coverPreviewUrl ? (
+                                <img
+                                    src={coverPreviewUrl}
+                                    alt="Project cover preview"
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <div className="flex flex-col items-center gap-2">
+                                    <span className="font-bold text-4xl">+</span>
+                                    <span>Select cover image</span>
+                                </div>
+                            )}
 
-        if (fileInputRef.current) {
-            fileInputRef.current.value = ""
-        }
-    }
-
-    return(
-       <main className="flex-1 p-2">
-       <div className="flex flex-col items-center justify-center w-full gap-2.5">
-            <div className="flex gap-2.5">
-                <label
-                htmlFor="page-upload"
-                className="flex w-210 h-150 border-2 items-center justify-center overflow-hidden relative">
-
-                        {selectedFile ? (
-                            <img
-                                src={URL.createObjectURL(selectedFile)}
-                                alt="Selected page"
-                                className="w-full h-full object-contain"
+                            <input
+                                ref={coverInputRef}
+                                id="cover-upload"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(e) => setCoverImage(e.target.files?.[0] ?? null)}
+                                className="hidden"
                             />
-                        ) : (
+                        </label>
+
+                        {coverImage && (
                             <div className="flex items-center gap-2">
-                                <span className="font-bold text-4xl">+</span>
-                                <span>ad a page</span>
+                                <p className="text-sm truncate max-w-48">
+                                    {coverImage.name}
+                                </p>
+
+                                <button
+                                    type="button"
+                                    onClick={clearCoverImage}
+                                    aria-label="Remove cover image"
+                                    className="bg-red-500 p-1 rounded"
+                                >
+                                    <X size={16} />
+                                </button>
                             </div>
                         )}
 
+                        <p className="text-sm text-gray-500">
+                            JPG, PNG or WebP. Maximum 2 MB.
+                        </p>
+                    </div>
+
+                    {/* Project name and visibility */}
+                    <div className="flex flex-col gap-3 w-64 pt-8">
                         <input
-                        ref={fileInputRef}
-                        id="page-upload"
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-                        className="hidden" />
-                </label>
-
-                <textarea
-                    placeholder="ad text"
-                    value={pageText}
-                    onChange={(e) => setPageText(e.target.value)}
-                    className="border-2 w-90 p-4"
-                />
-            </div>
-
-            <div className="flex gap-2">
-                <button
-                    type="button"
-                    onClick={savePage}
-                    className="bg-green-400 w-24 rounded-lg font-bold">
-                    safe
-                </button>
-
-                <button
-                    type="button"
-                    onClick={clearInput}
-                    className="bg-red-600 w-24 flex gap-1 rounded-lg p-2 font-bold">
-                    <Trash />
-                    <span>
-                        delet
-                    </span>
-                </button>
-            </div>
-
-            {/* Saved pages */}
-            <div className="flex flex-col w-full gap-2.5 mt-4">
-                {savedPages.map((page, index) => (
-                    <div key={page.id} className="border-2 w-full min-h-24 flex items-center gap-4 p-2">
-
-                        <img
-                            src={page.imageUrl}
-                            alt={`Page ${index + 1}`}
-                            className="w-16 h-20 object-contain"
+                            type="text"
+                            placeholder="Project name"
+                            value={projectName}
+                            onChange={(e) => setProjectName(e.target.value)}
+                            className="border-2 p-2 rounded-lg w-full"
                         />
 
-                        <div className="flex-1">
-                            <p>Page {index + 1}</p>
-                            <p className="text-sm">{page.text}</p>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => deletePage(page.id)}
-                            className="bg-red-600 p-2 rounded-lg">
-                            <Trash />
-                        </button>
+                        <select
+                            value={visibility}
+                            onChange={(e) => setVisibility(e.target.value as "PUBLIC" | "PRIVATE")}
+                            className="border-2 p-2 rounded-lg w-full"
+                        >
+                            <option value="PRIVATE">Private</option>
+                            <option value="PUBLIC">Public</option>
+                        </select>
                     </div>
-                ))}
-            </div>
+                </div>
 
-        </div>
+                {/* Create project */}
+                <button
+                    type="button"
+                    onClick={handleCreateProject}
+                    className="bg-blue-500 p-2 rounded-lg font-bold"
+                >
+                    Create Project
+                </button>
+
+            </div>
         </main>
     )
 }

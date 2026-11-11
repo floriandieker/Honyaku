@@ -1,44 +1,38 @@
 
-datasource db {
-  provider = "postgresql"
-}
-
 generator client {
   provider = "prisma-client"
   output   = "../app/generated/prisma"
 }
 
-enum ProjectVisibility {
-  PUBLIC
-  PRIVATE
+datasource db {
+  provider = "postgresql"
 }
 
 model User {
-  id           String   @id @default(cuid())
-  username     String   @unique
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  projects                  Project[]
-  communityPosts            CommunityPost[]
-  projectComments           ProjectComment[]             @relation("ProjectCommentAuthor")
-  commentNotifications      ProjectCommentNotification[] @relation("NotificationRecipient")
+  id                   String                       @id @default(cuid())
+  username             String                       @unique
+  email                String                       @unique
+  passwordHash         String
+  profileImageUrl      String?
+  createdAt            DateTime                     @default(now())
+  updatedAt            DateTime                     @updatedAt
+  communityPosts       CommunityPost[]
+  projects             Project[]
+  projectComments      ProjectComment[]             @relation("ProjectCommentAuthor")
+  commentNotifications ProjectCommentNotification[] @relation("NotificationRecipient")
 }
 
 model Project {
-  id            String           @id @default(cuid())
+  id            String            @id @default(cuid())
   projectName   String
-  visibility    ProjectVisibility @default(PRIVATE)
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
   createdBy     String
+  visibility    ProjectVisibility @default(PRIVATE)
   coverImageUrl String?
-
-  user     User            @relation(fields: [createdBy], references: [id])
-  pages    Page[]
-  comments ProjectComment[]
+  pages         Page[]
+  user          User              @relation(fields: [createdBy], references: [id])
+  comments      ProjectComment[]
 }
 
 model Page {
@@ -59,8 +53,7 @@ model CommunityPost {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   authorId  String
-
-  author User @relation(fields: [authorId], references: [id])
+  author    User     @relation(fields: [authorId], references: [id])
 }
 
 model Translation {
@@ -71,36 +64,38 @@ model Translation {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   pageId         String
-
-  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  page           Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
 
   @@unique([pageId, language])
 }
 
 model ProjectComment {
-  id        String   @id @default(cuid())
-  content   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  projectId String
-  authorId  String
-
-  project      Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  author       User                       @relation("ProjectCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  id           String                      @id @default(cuid())
+  content      String
+  createdAt    DateTime                    @default(now())
+  updatedAt    DateTime                    @updatedAt
+  projectId    String
+  authorId     String
+  author       User                        @relation("ProjectCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  project      Project                     @relation(fields: [projectId], references: [id], onDelete: Cascade)
   notification ProjectCommentNotification?
 
   @@index([projectId, createdAt])
 }
 
 model ProjectCommentNotification {
-  id          String   @id @default(cuid())
+  id          String         @id @default(cuid())
   recipientId String
-  commentId   String   @unique
-  isRead      Boolean  @default(false)
-  createdAt   DateTime @default(now())
-
-  recipient User           @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
-  comment   ProjectComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  commentId   String         @unique
+  isRead      Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  comment     ProjectComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  recipient   User           @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
 
   @@index([recipientId, isRead, createdAt])
+}
+
+enum ProjectVisibility {
+  PUBLIC
+  PRIVATE
 }

@@ -3,11 +3,12 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Pencil, X } from 'lucide-react'
+import { FolderCog, X, Trash2 } from 'lucide-react'
 import {
     updateProjectCover,
     renameProject,
-    updateProjectVisibility
+    updateProjectVisibility,
+    deleteProject
 } from './actions'
 
 type ProjectVisibility = 'PUBLIC' | 'PRIVATE'
@@ -32,6 +33,7 @@ export default function ProjectCardEditor({
     const [coverFile, setCoverFile] = useState<File | null>(null)
 
     const [isSaving, setIsSaving] = useState(false)
+    const [isDeleting, setIsDeleting] = useState(false)
 
     async function handleSaveChanges() {
         setIsSaving(true)
@@ -79,8 +81,38 @@ export default function ProjectCardEditor({
         }
     }
 
+    async function handleDeleteProject() {
+        const confirmed = window.confirm(
+            `Are you sure you want to permanently delete "${projectName}"? This action cannot be undone.`
+        )
+
+        if (!confirmed) return
+
+        setIsDeleting(true)
+
+        try {
+            const result = await deleteProject(projectId)
+
+            if ('error' in result) {
+                alert(result.error)
+                return
+            }
+
+            alert('Project successfully deleted.')
+
+            setIsOpen(false)
+            router.refresh()
+
+        } catch (error) {
+            console.error('Error deleting project:', error)
+            alert('An error occurred while deleting the project.')
+        } finally {
+            setIsDeleting(false)
+        }
+    }
+
     function closeSettings() {
-        if (isSaving) return
+        if (isSaving || isDeleting) return
 
         setName(projectName)
         setCurrentVisibility(visibility)
@@ -92,6 +124,8 @@ export default function ProjectCardEditor({
 
         setIsOpen(false)
     }
+
+    const isBusy = isSaving || isDeleting
 
     const hasChanges =
         name.trim() !== projectName ||
@@ -105,9 +139,9 @@ export default function ProjectCardEditor({
                 onClick={() => setIsOpen(true)}
                 title="Edit project details"
                 aria-label="Edit project details"
-                className="absolute top-2 right-2 z-10 p-2 rounded-full bg-white text-gray-800 shadow-md hover:bg-gray-200"
+                className="absolute top-2 right-2 z-10 p-2 rounded-full bg-white text-gray-800 shadow-md hover:bg-gray-200 hover:cursor-pointer"
             >
-                <Pencil size={18} />
+                <FolderCog size={18} />
             </button>
 
             {isOpen && (
@@ -128,8 +162,9 @@ export default function ProjectCardEditor({
                             <button
                                 type="button"
                                 onClick={closeSettings}
-                                disabled={isSaving}
+                                disabled={isBusy}
                                 title="Close"
+                                className="hover:cursor-pointer disabled:cursor-not-allowed"
                             >
                                 <X size={22} />
                             </button>
@@ -144,7 +179,7 @@ export default function ProjectCardEditor({
                                 type="text"
                                 value={name}
                                 onChange={(event) => setName(event.target.value)}
-                                disabled={isSaving}
+                                disabled={isBusy}
                                 className="min-w-0 border rounded-lg px-3 py-2"
                             />
                         </div>
@@ -161,7 +196,7 @@ export default function ProjectCardEditor({
                                         event.target.value as ProjectVisibility
                                     )
                                 }
-                                disabled={isSaving}
+                                disabled={isBusy}
                                 className="border rounded-lg px-3 py-2"
                             >
                                 <option value="PRIVATE">Private</option>
@@ -187,7 +222,7 @@ export default function ProjectCardEditor({
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
-                                disabled={isSaving}
+                                disabled={isBusy}
                                 className="border border-gray-300 rounded-lg px-4 py-2 hover:bg-gray-100 disabled:opacity-50"
                             >
                                 Change cover
@@ -208,7 +243,7 @@ export default function ProjectCardEditor({
                                                 fileInputRef.current.value = ''
                                             }
                                         }}
-                                        disabled={isSaving}
+                                        disabled={isBusy}
                                         aria-label="Remove selected cover"
                                     >
                                         <X size={18} />
@@ -221,7 +256,7 @@ export default function ProjectCardEditor({
                             <button
                                 type="button"
                                 onClick={closeSettings}
-                                disabled={isSaving}
+                                disabled={isBusy}
                                 className="border border-gray-300 rounded-lg px-4 py-2 hover:bg-gray-100 disabled:opacity-50"
                             >
                                 Cancel
@@ -230,10 +265,30 @@ export default function ProjectCardEditor({
                             <button
                                 type="button"
                                 onClick={handleSaveChanges}
-                                disabled={isSaving || !hasChanges || !name.trim()}
-                                className="bg-blue-600 text-white rounded-lg px-4 py-2 hover:bg-blue-700 disabled:opacity-50"
+                                disabled={isBusy || !hasChanges || !name.trim()}
+                                className="bg-green-600 text-white rounded-lg px-4 py-2 hover:bg-green-700 disabled:opacity-50"
                             >
                                 {isSaving ? 'Saving...' : 'Save changes'}
+                            </button>
+                        </div>
+
+                        <div className="border-t border-red-300 pt-4 flex flex-col gap-3">
+                            <h3 className="font-bold text-red-600">
+                                Danger Zone
+                            </h3>
+
+                            <p className="text-sm text-gray-500">
+                                Permanently delete this project. This action cannot be undone.
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={handleDeleteProject}
+                                disabled={isBusy}
+                                className="flex items-center justify-center gap-2 bg-red-600 text-white rounded-lg px-4 py-2 hover:bg-red-700 disabled:opacity-50"
+                            >
+                                <Trash2 size={18} />
+                                {isDeleting ? 'Deleting...' : 'Delete project'}
                             </button>
                         </div>
 

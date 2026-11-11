@@ -199,3 +199,71 @@ export async function updateProjectVisibility(
         return { error: 'An error occurred while updating visibility.' }
     }
 }
+
+export async function deleteProject(projectId: string) {
+    const session = await verifySession()
+
+    if (!session?.userId) {
+        return { error: 'You must be logged in.' }
+    }
+
+    if (!projectId) {
+        return { error: 'Invalid project ID.' }
+    }
+
+    try {
+        // Find the project and verify ownership.
+        const project = await prisma.project.findFirst({
+            where: {
+                id: projectId,
+                createdBy: session.userId
+            },
+            select: {
+                coverImageUrl: true,
+                pages: {
+                    select: {
+                        imageUrl: true
+                    }
+                }
+            }
+        })
+
+        if (!project) {
+            return { error: 'Project not found or access denied.' }
+        }
+
+        // Collect all stored image paths.
+        const blobPaths = [
+            project.coverImageUrl,
+            ...project.pages.map((page) => page.imageUrl)
+        ].filter((path): path is string => Boolean(path))
+
+        // Delete the project and its related database records.
+        await prisma.project.delete({
+            where: {
+                id: projectId
+            }
+        })
+
+        // Delete the associated images from Vercel Blob.
+        for (const path of new Set(blobPaths)) {
+            try {
+                await del(path)
+            } catch (deleteError) {
+                console.error(
+                    `Error deleting project image ${path}:`,
+                    deleteError
+                )
+            }
+        }
+
+        revalidatePath('/projects')
+        revalidatePath(`/projects/${projectId}`)
+
+        return { success: true }
+
+    } catch (error) {
+        console.error('Error deleting project:', error)
+        return { error: 'An error occurred while deleting the project.' }
+    }
+}

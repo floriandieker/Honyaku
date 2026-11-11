@@ -1,8 +1,14 @@
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
-import Header from "./_components/Header";
+import Header, { HeaderSkeleton } from "./_components/Header";
 import Footer from "./_components/Footer";
+import {
+  HeaderReadyProvider,
+  HeaderReadySignal,
+} from "./_components/HeaderReadyProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,9 +32,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex flex-col min-h-screen">
-        <Header />
-        {children}
-        <Footer />
+        <HeaderReadyProvider>
+          <Suspense fallback={<HeaderSkeleton />}>
+            <Header />
+            <HeaderReadySignal />
+          </Suspense>
+          {children}
+          <Footer />
+        </HeaderReadyProvider>
       </body>
     </html>
   );

@@ -1,6 +1,5 @@
 
 import NavItems from "./NavItems"
-import { Suspense } from "react"
 import { logout } from "../actions/auth"
 import { verifySession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
@@ -8,12 +7,32 @@ import { CircleUser, MessageCircle } from "lucide-react"
 import { connection } from "next/server"
 import Link from "next/link"
 
-export default function Header() {
+export function HeaderSkeleton() {
     return (
-        <Suspense fallback={<header>Loading...</header>}>
-            <HeaderContent />
-        </Suspense>
+        <header className="bg-white flex p-4 items-center justify-between border-2 sticky top-0 right-0 left-0 z-50 animate-pulse">
+            <div className="flex gap-5 items-center">
+                <div className="w-24 h-8 bg-gray-200 rounded" />
+
+                <nav>
+                    <ul className="flex gap-5">
+                        <li className="w-12 h-5 bg-gray-200 rounded" />
+                        <li className="w-20 h-5 bg-gray-200 rounded" />
+                        <li className="w-32 h-5 bg-gray-200 rounded" />
+                    </ul>
+                </nav>
+            </div>
+
+            <div className="flex gap-4 pr-8 items-center">
+                <div className="w-6 h-6 bg-gray-200 rounded-full" />
+                <div className="w-8 h-8 bg-gray-200 rounded-full" />
+                <div className="w-14 h-5 bg-gray-200 rounded" />
+            </div>
+        </header>
     )
+}
+
+export default function Header() {
+    return <HeaderContent />
 }
 
 export async function HeaderContent() {
@@ -28,6 +47,22 @@ export async function HeaderContent() {
             },
         })
         : 0
+
+    const user = session?.userId
+        ? await prisma.user.findUnique({
+            where: {
+                id: session.userId,
+            },
+            select: {
+                username: true,
+                profileImageUrl: true,
+            },
+        })
+        : null
+
+    const profileImageUrl = user?.profileImageUrl
+        ? `/api/page-image?pathname=${encodeURIComponent(user.profileImageUrl)}`
+        : null
 
     return (
         <header className="bg-white flex p-4 items-center justify-between border-2 sticky top-0 right-0 left-0 z-50">
@@ -72,7 +107,22 @@ export async function HeaderContent() {
                             )}
                         </Link>
 
-                        <CircleUser className="hover:cursor-pointer hover:text-green-600" />
+                        <Link
+                            href="/profile"
+                            className="flex items-center hover:text-green-600"
+                            title="Profile"
+                            aria-label="Profile"
+                        >
+                            {profileImageUrl ? (
+                                <img
+                                    src={profileImageUrl}
+                                    alt={`${user?.username ?? "User"} profile`}
+                                    className="w-8 h-8 rounded-full object-cover border border-gray-300"
+                                />
+                            ) : (
+                                <CircleUser size={22} />
+                            )}
+                        </Link>
 
                         <form action={logout}>
                             <button

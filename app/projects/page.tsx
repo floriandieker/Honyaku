@@ -12,9 +12,49 @@ type ProjectsProps = {
     }>
 }
 
+function ProjectsSkeleton() {
+    return (
+        <main className="flex-1 flex flex-col p-4 gap-4 animate-pulse">
+            {/* Title */}
+            <div className="h-8 w-32 bg-gray-200 rounded" />
+
+            {/* Filter buttons */}
+            <div className="flex gap-2">
+                <div className="h-10 w-28 bg-gray-200 rounded-lg" />
+                <div className="h-10 w-36 bg-gray-200 rounded-lg" />
+            </div>
+
+            {/* New project button */}
+            <div className="h-14 w-40 bg-gray-200 rounded-lg" />
+
+            {/* Project cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                {Array.from({ length: 3 }).map((_, index) => (
+                    <div key={index} className="flex flex-col gap-2">
+                        {/* Cover image */}
+                        <div className="w-full aspect-[4/3] bg-gray-200 rounded-lg" />
+
+                        {/* Project title */}
+                        <div className="h-5 w-3/4 bg-gray-200 rounded" />
+
+                        {/* Visibility */}
+                        <div className="h-4 w-16 bg-gray-200 rounded" />
+
+                        {/* Buttons */}
+                        <div className="flex gap-2">
+                            <div className="h-8 w-16 bg-gray-200 rounded-lg" />
+                            <div className="h-8 w-16 bg-gray-200 rounded-lg" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </main>
+    )
+}
+
 export default function Projects({ searchParams }: ProjectsProps) {
     return (
-        <Suspense fallback={<p>Loading projects...</p>}>
+        <Suspense fallback={<ProjectsSkeleton />}>
             <ProjectsContent searchParams={searchParams} />
         </Suspense>
     )
@@ -32,9 +72,9 @@ async function ProjectsContent({ searchParams }: ProjectsProps) {
                     <p>You need to login to enter this page.</p>
 
                     <div className="flex gap-1">
-                        <Link href="/login" className="hover:cursor-pointer text-blue-600">Login</Link>
+                        <Link href="/login" className="hover:cursor-pointer text-green-600">Login</Link>
                         <span>or</span>
-                        <Link href="/register" className="hover:cursor-pointer text-blue-600">Register</Link>
+                        <Link href="/register" className="hover:cursor-pointer text-green-600">Register</Link>
                     </div>
                 </div>
             </main>
@@ -63,7 +103,7 @@ async function ProjectsContent({ searchParams }: ProjectsProps) {
                     href="/projects?filter=my"
                     className={`px-4 py-2 border rounded-lg ${
                         activeFilter === "my"
-                            ? "bg-blue-600 text-white border-blue-600"
+                            ? "bg-green-600 text-white border-green-600"
                             : "hover:bg-gray-100"
                     }`}
                 >
@@ -74,7 +114,7 @@ async function ProjectsContent({ searchParams }: ProjectsProps) {
                     href="/projects?filter=public"
                     className={`px-4 py-2 border rounded-lg ${
                         activeFilter === "public"
-                            ? "bg-blue-600 text-white border-blue-600"
+                            ? "bg-green-600 text-white border-green-600"
                             : "hover:bg-gray-100"
                     }`}
                 >

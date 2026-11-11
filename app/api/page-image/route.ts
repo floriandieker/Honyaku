@@ -37,16 +37,28 @@ export async function GET(request: NextRequest) {
         }) ?? undefined
     }
 
-    if (!project) {
-        return new NextResponse("Image not found.", { status: 404 })
-    }
+    // Check if the image belongs to a user profile
+    if (!page && !project) {
+        const user = await prisma.user.findFirst({
+            where: {
+                profileImageUrl: pathname,
+            },
+            select: {
+                id: true,
+            },
+        })
 
-    // Check access permissions
-    const isOwner = session?.userId === project.createdBy
-    const isPublic = project.visibility === "PUBLIC"
+        if (!user || user.id !== session?.userId) {
+            return new NextResponse("Access denied.", { status: 403 })
+        }
+    } else {
+        // Check project access permissions
+        const isOwner = session?.userId === project?.createdBy
+        const isPublic = project?.visibility === "PUBLIC"
 
-    if (!isOwner && !isPublic) {
-        return new NextResponse("Access denied.", { status: 403 })
+        if (!isOwner && !isPublic) {
+            return new NextResponse("Access denied.", { status: 403 })
+        }
     }
 
     // Retrieve private Blob image

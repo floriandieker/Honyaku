@@ -1,11 +1,11 @@
+
 import Link from "next/link"
 
 export const instant = false
 
-export default async function Home() {
-   await new Promise((resolve) => setTimeout(resolve, 2000))
+export default function Home() {
     return (
-        <div className="flex-1 flex flex-col gap-8">
+        <main className="flex-1 flex flex-col gap-8">
             <section className="flex flex-col bg-green-300 rounded-b-2xl p-4 mx-2 items-center justify-center font-bold">
                 <h1 className="text-5xl">Honyaku.com</h1>
 
@@ -28,8 +28,13 @@ export default async function Home() {
                 <div className="grid grid-cols-1 mt-4 gap-5 w-full">
                     <div className="relative p-4 mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
                         <div className="w-100 h-95">
-                            <img src="/Files.jpg" alt="community Pic" className="block w-full h-auto" />
+                            <img
+                                src="/Files.jpg"
+                                alt="community Pic"
+                                className="block w-full h-auto"
+                            />
                         </div>
+
                         <div className="absolute text-4xl right-35 top-40">
                             Create Projekts
                         </div>
@@ -37,8 +42,13 @@ export default async function Home() {
 
                     <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
                         <div className="w-100 h-95">
-                            <img src="/Library.jpg" alt="community Pic" className="block w-full h-auto" />
+                            <img
+                                src="/Library.jpg"
+                                alt="community Pic"
+                                className="block w-full h-auto"
+                            />
                         </div>
+
                         <div className="absolute text-4xl right-30 top-40">
                             Language Libraries
                         </div>
@@ -46,8 +56,13 @@ export default async function Home() {
 
                     <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-2xl shadow-lg border-2">
                         <div className="w-100 h-95">
-                            <img src="/onlineCommunity.jpg" alt="community Pic" className="block w-full h-auto" />
+                            <img
+                                src="/onlineCommunity.jpg"
+                                alt="community Pic"
+                                className="block w-full h-auto"
+                            />
                         </div>
+
                         <div className="absolute text-4xl right-15 top-40">
                             Translation Community
                         </div>
@@ -60,6 +75,6 @@ export default async function Home() {
                     </button>
                 </div>
             </section>
-        </div>
+        </main>
     )
 }

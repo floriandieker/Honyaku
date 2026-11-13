@@ -99,7 +99,7 @@ async function DiscoverProjectsContent() {
                     {projects.map((project) => (
                         <div key={project.id} className="flex flex-col gap-2">
                             <Link
-                                href={`/projects/${project.id}`}
+                                href={`/projects/${project.number}`}
                                 className="group flex flex-col gap-2"
                             >
                                 <div className="relative w-full aspect-[210/297] border-2 rounded-lg overflow-hidden bg-gray-100">
@@ -127,13 +127,13 @@ async function DiscoverProjectsContent() {
                             </span>
 
                             <LanguageBadges
-                                projectId={project.id}
+                                projectNumber={project.number}
                                 originalLanguage={project.originalLanguage}
                                 languages={getProjectLanguages(project)}
                             />
 
                             <Link
-                                href={`/projects/${project.id}`}
+                                href={`/projects/${project.number}`}
                                 className="border border-gray-300 text-gray-700 px-3 py-1 rounded-lg hover:bg-gray-100 text-sm w-fit cursor-pointer"
                             >
                                 Read

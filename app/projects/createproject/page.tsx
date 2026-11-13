@@ -47,7 +47,7 @@ export default function CreateProject() {
         }
 
         console.log("Project ID:", result.projectId)
-        router.push(`/projects/${result.projectId}/edit`)
+        router.push(`/projects/${result.projectNumber}/edit`)
     }
 
     function clearCoverImage() {

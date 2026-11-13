@@ -5,6 +5,7 @@ import { ProjectVisibility } from '@/app/generated/prisma/client'
 import { notFound, redirect } from 'next/navigation'
 import ProjectComments from './ProjectComments'
 import ProjectViewer from './ProjectViewer'
+import { isProjectNumber, projectWhere } from '@/lib/projectSlug'
 
 export const instant = false
 
@@ -32,9 +33,7 @@ export default async function ProjectPage({
     }
 
     const project = await prisma.project.findUnique({
-        where: {
-            id: slug,
-        },
+        where: projectWhere(slug),
         include: {
             user: {
                 select: {
@@ -75,6 +74,11 @@ export default async function ProjectPage({
         !isOwner
     ) {
         notFound()
+    }
+
+    // Old links with the long id -> short URL
+    if (!isProjectNumber(slug)) {
+        redirect(`/projects/${project.number}${initialLanguage ? `?lang=${encodeURIComponent(initialLanguage)}` : ''}`)
     }
 
     const bookmark = await prisma.pageBookmark.findUnique({

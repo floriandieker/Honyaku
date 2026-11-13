@@ -17,14 +17,14 @@ export function getProjectLanguages(project: ProjectWithTranslations): string[] 
 }
 
 type LanguageBadgesProps = {
-    projectId: string
+    projectNumber: number
     originalLanguage: string | null
     languages: string[]
 }
 
 // Each badge opens the viewer with that language preselected
 export default function LanguageBadges({
-    projectId,
+    projectNumber,
     originalLanguage,
     languages,
 }: LanguageBadgesProps) {
@@ -34,7 +34,7 @@ export default function LanguageBadges({
         <div className="flex flex-wrap items-center gap-1">
             {originalLanguage ? (
                 <Link
-                    href={`/projects/${projectId}?lang=ORIGINAL`}
+                    href={`/projects/${projectNumber}?lang=ORIGINAL`}
                     title={`Original language: ${getLanguageName(originalLanguage)}`}
                     className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-gray-300 hover:bg-gray-200"
                 >
@@ -42,7 +42,7 @@ export default function LanguageBadges({
                 </Link>
             ) : (
                 <Link
-                    href={`/projects/${projectId}?lang=ORIGINAL`}
+                    href={`/projects/${projectNumber}?lang=ORIGINAL`}
                     title="Original language not set"
                     className="text-xs px-2 py-0.5 rounded-full text-gray-400 border border-dashed border-gray-300 hover:bg-gray-100"
                 >
@@ -53,7 +53,7 @@ export default function LanguageBadges({
             {translations.map((language) => (
                 <Link
                     key={language}
-                    href={`/projects/${projectId}?lang=${language}`}
+                    href={`/projects/${projectNumber}?lang=${language}`}
                     title={`Read in ${getLanguageName(language)}`}
                     className="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 hover:bg-green-100"
                 >

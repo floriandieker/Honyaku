@@ -31,7 +31,11 @@ export async function markNotificationAsRead(formData: FormData) {
         select: {
             comment: {
                 select: {
-                    projectId: true,
+                    project: {
+                        select: {
+                            number: true,
+                        },
+                    },
                 },
             },
         },
@@ -54,5 +58,5 @@ export async function markNotificationAsRead(formData: FormData) {
     revalidatePath('/')
     revalidatePath('/notifications')
 
-    redirect(`/projects/${notification.comment.projectId}`)
+    redirect(`/projects/${notification.comment.project.number}`)
 }

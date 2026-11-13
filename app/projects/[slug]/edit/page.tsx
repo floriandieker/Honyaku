@@ -2,6 +2,8 @@
 import { prisma } from "@/lib/prisma"
 import { verifySession } from "@/lib/session"
 import ProjectEditor from "./ProjectEditor"
+import { redirect } from "next/navigation"
+import { isProjectNumber, projectWhere } from "@/lib/projectSlug"
 
 export const instant = false
 
@@ -24,7 +26,7 @@ export default async function Page({
 
     const project = await prisma.project.findFirst({
         where: {
-            id: slug,
+            ...projectWhere(slug),
             createdBy: session.userId,
         },
         include: {
@@ -45,6 +47,11 @@ export default async function Page({
                 <h1>Project not found</h1>
             </main>
         )
+    }
+
+    // Old links with the long id -> short URL
+    if (!isProjectNumber(slug)) {
+        redirect(`/projects/${project.number}/edit`)
     }
 
     const savedPages = project.pages.map((page) => ({

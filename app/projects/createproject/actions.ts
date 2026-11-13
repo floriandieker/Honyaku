@@ -79,7 +79,8 @@ export async function createProject(
 
         return {
             success: true,
-            projectId: project.id
+            projectId: project.id,
+            projectNumber: project.number
         }
 
     } catch (error) {

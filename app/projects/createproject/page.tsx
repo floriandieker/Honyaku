@@ -67,13 +67,13 @@ export default function CreateProject() {
 
                         <label
                             htmlFor="cover-upload"
-                            className="flex w-64 h-40 border-2 rounded-lg items-center justify-center overflow-hidden relative cursor-pointer"
+                            className="flex w-64 aspect-[210/297] border-2 rounded-lg items-center justify-center overflow-hidden relative cursor-pointer"
                         >
                             {coverPreviewUrl ? (
                                 <img
                                     src={coverPreviewUrl}
                                     alt="Project cover preview"
-                                    className="w-full h-full object-cover"
+                                    className="w-full h-full object-contain"
                                 />
                             ) : (
                                 <div className="flex flex-col items-center gap-2">

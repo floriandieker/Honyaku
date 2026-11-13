@@ -32,7 +32,7 @@ function ProjectsSkeleton() {
                 {Array.from({ length: 3 }).map((_, index) => (
                     <div key={index} className="flex flex-col gap-2">
                         {/* Cover image */}
-                        <div className="w-full aspect-[4/3] bg-gray-200 rounded-lg" />
+                        <div className="w-full aspect-[210/297] bg-gray-200 rounded-lg" />
 
                         {/* Project title */}
                         <div className="h-5 w-3/4 bg-gray-200 rounded" />
@@ -147,12 +147,12 @@ async function ProjectsContent({ searchParams }: ProjectsProps) {
                                     href={`/projects/${project.id}`}
                                     className="group flex flex-col gap-2"
                                 >
-                                    <div className="relative w-full aspect-[4/3] border-2 rounded-lg overflow-hidden bg-gray-100">
+                                    <div className="relative w-full aspect-[210/297] border-2 rounded-lg overflow-hidden bg-gray-100">
                                         {previewImage ? (
                                             <img
                                                 src={`/api/page-image?pathname=${encodeURIComponent(previewImage)}`}
                                                 alt={`${project.projectName} preview`}
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                                className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                                             />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center text-gray-500">

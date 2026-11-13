@@ -1,5 +1,6 @@
 
 import Link from "next/link"
+import { Special_Elite } from "next/font/google"
 import LanguageBadges, { getProjectLanguages } from "@/app/_components/LanguageBadges"
 import { ImageIcon } from "lucide-react"
 import ImageWithPlaceholder from "@/app/_components/ImageWithPlaceholder"
@@ -8,6 +9,12 @@ import { verifySession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
 import { ProjectVisibility } from "@/app/generated/prisma/client"
 import ProjectCardEditor from "../ProjectCardEditor"
+
+// Special Elite has a single weight (400)
+const specialElite = Special_Elite({
+    weight: "400",
+    subsets: ["latin"],
+})
 
 function ProjectsSkeleton() {
     return (
@@ -45,7 +52,7 @@ async function ProjectsContent() {
     if (!session?.userId) {
         return (
             <main className="flex-1 flex flex-col p-4 gap-4">
-                <h1 className="text-2xl font-bold">Projects</h1>
+                <h1 className="text-8xlxl font-bold">Projects</h1>
 
                 <div className="flex flex-col gap-1">
                     <p>You need to login to enter this page.</p>
@@ -81,7 +88,7 @@ async function ProjectsContent() {
 
     return (
         <main className="flex-1 flex flex-col items-center p-4 gap-1">
-            <h1 className="text-3xl font-bold">My projects</h1>
+            <h1 className={`text-3xl ${specialElite.className}`}>My projects</h1>
 
             {projects.length === 0 ? (
                 <div className="flex flex-col items-center text-center gap-4 py-12">

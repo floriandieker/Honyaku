@@ -1,7 +1,9 @@
 
 'use client'
 
-import { Trash, Pencil, Check, X, Plus, ImageIcon } from "lucide-react"
+import { Trash, Trash2, Pencil, Check, X, Plus, ImageIcon, ArrowLeft, Settings } from "lucide-react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import ImageWithPlaceholder from "@/app/_components/ImageWithPlaceholder"
 import { useRef, useState, useEffect } from "react"
 import { ProjectVisibility } from '@/app/generated/prisma/client'
@@ -15,7 +17,7 @@ import {
     updateProjectOriginalLanguage
 } from "./actions"
 import { LANGUAGES } from "@/lib/languages"
-import { updateProjectCover } from "../../actions"
+import { updateProjectCover, deleteProject } from "../../actions"
 
 type SavedPage = {
     id: string
@@ -66,6 +68,15 @@ export default function ProjectEditor({
     const [editedPageNumber, setEditedPageNumber] = useState("")
 
     const [isSavingPage, setIsSavingPage] = useState(false)
+    const [isDeletingProject, setIsDeletingProject] = useState(false)
+
+    // Project settings window: edits happen on drafts until "Save changes"
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+    const [draftVisibility, setDraftVisibility] = useState(visibility)
+    const [draftOriginalLanguage, setDraftOriginalLanguage] = useState(originalLanguage ?? "")
+    const [isSavingSettings, setIsSavingSettings] = useState(false)
+
+    const router = useRouter()
 
     const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -302,41 +313,219 @@ export default function ProjectEditor({
         setIsEditingProjectName(false)
     }
 
-    async function saveChanges() {
-        const name = currentProjectName.trim()
-
-        const nameResult = await renameProject(projectId, name)
-
-        if (nameResult.error) {
-            alert(nameResult.error)
-            return
-        }
-
-        const visibilityResult = await updateProjectVisibility(
-            projectId,
-            projectVisibility
+    async function handleDeleteProject() {
+        const confirmed = window.confirm(
+            `Are you sure you want to permanently delete "${currentProjectName}"? This action cannot be undone.`
         )
 
-        if (visibilityResult.error) {
-            alert(visibilityResult.error)
-            return
+        if (!confirmed) return
+
+        setIsDeletingProject(true)
+
+        try {
+            const result = await deleteProject(projectId)
+
+            if ('error' in result) {
+                alert(result.error)
+                return
+            }
+
+            router.push('/projects/my-projects')
+        } catch (error) {
+            console.error('Error deleting project:', error)
+            alert('An error occurred while deleting the project.')
+        } finally {
+            setIsDeletingProject(false)
         }
+    }
 
-        const languageResult = await updateProjectOriginalLanguage(
-            projectId,
-            projectOriginalLanguage || null
-        )
+    function openSettings() {
+        setDraftVisibility(projectVisibility)
+        setDraftOriginalLanguage(projectOriginalLanguage)
+        setIsSettingsOpen(true)
+    }
 
-        if (languageResult.error) {
-            alert(languageResult.error)
-            return
+    function closeSettings() {
+        if (isSavingSettings || isDeletingProject) return
+        setIsSettingsOpen(false)
+    }
+
+    async function saveSettings() {
+        setIsSavingSettings(true)
+
+        try {
+            if (draftVisibility !== projectVisibility) {
+                const result = await updateProjectVisibility(projectId, draftVisibility)
+
+                if (result.error) {
+                    alert(result.error)
+                    return
+                }
+
+                setProjectVisibility(draftVisibility)
+            }
+
+            if (draftOriginalLanguage !== projectOriginalLanguage) {
+                const result = await updateProjectOriginalLanguage(
+                    projectId,
+                    draftOriginalLanguage || null
+                )
+
+                if (result.error) {
+                    alert(result.error)
+                    return
+                }
+
+                setProjectOriginalLanguage(draftOriginalLanguage)
+            }
+
+            setIsSettingsOpen(false)
+        } catch (error) {
+            console.error('Error saving project settings:', error)
+            alert('An error occurred while saving the settings.')
+        } finally {
+            setIsSavingSettings(false)
         }
-
-        alert('Changes saved successfully!')
     }
 
     return (
         <main className="flex-1 p-2">
+            <div className="flex items-center justify-between gap-2 p-2">
+                <Link
+                    href="/projects/my-projects"
+                    title="Back to projects"
+                    aria-label="Back to projects"
+                    className="flex items-center gap-2 w-fit text-gray-700 hover:text-green-600"
+                >
+                    <ArrowLeft size={20} />
+                    <span>Projects</span>
+                </Link>
+
+                <button
+                    type="button"
+                    onClick={openSettings}
+                    title="Project settings"
+                    className="flex items-center gap-2 border border-gray-300 rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-100"
+                >
+                    <Settings size={18} />
+                    <span>Settings</span>
+                </button>
+            </div>
+
+            {isSettingsOpen && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                    onClick={closeSettings}
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="project-settings-title"
+                        className="bg-white rounded-xl shadow-xl p-6 w-full max-w-md flex flex-col gap-5"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between">
+                            <h2 id="project-settings-title" className="text-xl font-bold">
+                                Project settings
+                            </h2>
+
+                            <button
+                                type="button"
+                                onClick={closeSettings}
+                                title="Close"
+                                aria-label="Close"
+                            >
+                                <X size={22} />
+                            </button>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="project-visibility" className="font-medium">
+                                Visibility
+                            </label>
+
+                            <select
+                                id="project-visibility"
+                                value={draftVisibility}
+                                onChange={(e) =>
+                                    setDraftVisibility(e.target.value as ProjectVisibility)
+                                }
+                                disabled={isSavingSettings}
+                                className="border rounded-lg px-3 py-2"
+                            >
+                                <option value="PRIVATE">Private</option>
+                                <option value="PUBLIC">Public</option>
+                            </select>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="original-language" className="font-medium">
+                                Original language
+                            </label>
+
+                            <select
+                                id="original-language"
+                                value={draftOriginalLanguage}
+                                onChange={(e) => setDraftOriginalLanguage(e.target.value)}
+                                disabled={isSavingSettings}
+                                className="border rounded-lg px-3 py-2"
+                            >
+                                <option value="">Not set</option>
+                                {LANGUAGES.map((language) => (
+                                    <option key={language.code} value={language.code}>
+                                        {language.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="flex justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={closeSettings}
+                                disabled={isSavingSettings}
+                                className="border border-gray-300 rounded-lg px-4 py-2 hover:bg-gray-100 disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={saveSettings}
+                                disabled={
+                                    isSavingSettings ||
+                                    (draftVisibility === projectVisibility &&
+                                        draftOriginalLanguage === projectOriginalLanguage)
+                                }
+                                className="bg-green-600 text-white rounded-lg px-4 py-2 font-bold hover:bg-green-700 disabled:opacity-50"
+                            >
+                                {isSavingSettings ? 'Saving...' : 'Save changes'}
+                            </button>
+                        </div>
+
+                        <div className="border-t border-red-300 pt-4 flex flex-col gap-3">
+                            <h3 className="font-bold text-red-600">
+                                Danger zone
+                            </h3>
+
+                            <p className="text-sm text-gray-500">
+                                Permanently delete this project. This action cannot be undone.
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={handleDeleteProject}
+                                disabled={isDeletingProject || isSavingSettings}
+                                className="flex items-center justify-center gap-2 bg-red-600 text-white rounded-lg px-4 py-2 font-bold hover:bg-red-700 disabled:opacity-50"
+                            >
+                                <Trash2 size={18} />
+                                {isDeletingProject ? 'Deleting...' : 'Delete project'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="flex flex-col items-center justify-center w-full gap-2.5">
 
                 <div className="flex items-center gap-2">
@@ -385,34 +574,8 @@ export default function ProjectEditor({
 
                 <div className="flex items-center gap-2 p-4">
                     <select
-                        id="project-visibility"
-                        value={projectVisibility}
-                        onChange={(e) =>
-                            setProjectVisibility(e.target.value as ProjectVisibility)
-                        }
-                        className="border-2 rounded p-2"
-                    >
-                        <option value="PRIVATE">Private</option>
-                        <option value="PUBLIC">Public</option>
-                    </select>
-
-                    <select
-                        id="original-language"
-                        value={projectOriginalLanguage}
-                        onChange={(e) => setProjectOriginalLanguage(e.target.value)}
-                        title="Original language"
-                        className="border-2 rounded p-2"
-                    >
-                        <option value="">Original language…</option>
-                        {LANGUAGES.map((language) => (
-                            <option key={language.code} value={language.code}>
-                                Original: {language.name}
-                            </option>
-                        ))}
-                    </select>
-
-                    <select
                         id="translation-language"
+                        title="Translation language"
                         value={translationLanguage}
                         onChange={(e) => setTranslationLanguage(e.target.value)}
                         className="border-2 rounded p-2"
@@ -478,7 +641,7 @@ export default function ProjectEditor({
                         type="button"
                         onClick={savePage}
                         disabled={isSavingPage}
-                        className="bg-green-400 w-28 rounded-lg font-bold disabled:opacity-50"
+                        className="bg-green-600 hover:bg-green-700 text-white w-28 rounded-lg font-bold disabled:opacity-50"
                     >
                         {isSavingPage
                             ? "Saving..."
@@ -486,16 +649,26 @@ export default function ProjectEditor({
                                 ? "Update cover"
                                 : selectedPageId
                                     ? "Update page"
-                                    : "Save page"}
+                                    : "Add page"}
                     </button>
 
                     <button
                         type="button"
-                        onClick={clearInput}
-                        className="bg-red-600 w-24 flex gap-1 rounded-lg p-2 font-bold"
+                        onClick={() => {
+                            if (selectedPageId && selectedPageId !== "cover") {
+                                deletePage(selectedPageId)
+                            }
+                        }}
+                        disabled={!selectedPageId || selectedPageId === "cover"}
+                        title={
+                            !selectedPageId || selectedPageId === "cover"
+                                ? "Select a page to delete it"
+                                : "Delete the selected page"
+                        }
+                        className="bg-red-600 hover:bg-red-700 text-white flex items-center gap-1 rounded-lg p-2 font-bold disabled:opacity-40 disabled:hover:bg-red-600"
                     >
                         <Trash />
-                        <span>Delete</span>
+                        <span>Delete page</span>
                     </button>
                 </div>
 
@@ -615,13 +788,6 @@ export default function ProjectEditor({
                     </div>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={saveChanges}
-                    className="bg-green-400 rounded-lg p-2 font-bold"
-                >
-                    Save changes
-                </button>
 
             </div>
         </main>

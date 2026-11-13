@@ -1,7 +1,7 @@
 
 'use client'
 
-import { Trash, Pencil, Check, X } from "lucide-react"
+import { Trash, Pencil, Check, X, Plus } from "lucide-react"
 import { useRef, useState, useEffect } from "react"
 import { ProjectVisibility } from '@/app/generated/prisma/client'
 import {
@@ -413,80 +413,99 @@ export default function ProjectEditor({
                     </button>
                 </div>
 
-                <div className="flex flex-wrap w-full gap-4 mt-4">
-                    {[...savedPages]
-                        .sort((a, b) => a.pageNumber - b.pageNumber)
-                        .map((page) => (
-                            <div
-                                key={page.id}
-                                className="flex flex-col items-center gap-2 w-40"
-                            >
-                                <img
-                                    src={page.imageUrl}
-                                    alt={`Page ${page.pageNumber}`}
-                                    onClick={() => selectPageForEditing(page)}
-                                    className={`w-full h-48 object-contain border-2 rounded cursor-pointer ${
-                                        selectedPageId === page.id
-                                            ? "border-blue-500"
-                                            : ""
-                                    }`}
-                                />
+                {/* Page preview */}
+                <div className="w-full mt-4">
+                    <div className="flex flex-wrap w-full gap-4">
 
-                                <div className="flex items-center gap-2">
-                                    {editingPageId === page.id ? (
-                                        <>
-                                            <input
-                                                type="number"
-                                                value={editedPageNumber}
-                                                onChange={(e) => setEditedPageNumber(e.target.value)}
-                                                className="border-2 rounded w-16 p-1"
-                                            />
-
-                                            <button
-                                                type="button"
-                                                onClick={() => savePageNumber(page.id)}
-                                                aria-label="Save page number"
-                                            >
-                                                <Check size={16} />
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                onClick={() => setEditingPageId(null)}
-                                                aria-label="Cancel editing"
-                                            >
-                                                <X size={16} />
-                                            </button>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <p className="font-bold">
-                                                Page {page.pageNumber}
-                                            </p>
-
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setEditingPageId(page.id)
-                                                    setEditedPageNumber(String(page.pageNumber))
-                                                }}
-                                                aria-label="Rename page"
-                                            >
-                                                <Pencil size={16} />
-                                            </button>
-                                        </>
-                                    )}
-                                </div>
-
-                                <button
-                                    type="button"
-                                    onClick={() => deletePage(page.id)}
-                                    className="bg-red-600 p-2 rounded-lg"
+                        {[...savedPages]
+                            .sort((a, b) => a.pageNumber - b.pageNumber)
+                            .map((page) => (
+                                <div
+                                    key={page.id}
+                                    className="flex flex-col items-center gap-2 w-40"
                                 >
-                                    <Trash />
-                                </button>
-                            </div>
-                        ))}
+                                    <img
+                                        src={page.imageUrl}
+                                        alt={`Page ${page.pageNumber}`}
+                                        onClick={() => selectPageForEditing(page)}
+                                        className={`w-full h-48 object-contain border-2 rounded cursor-pointer ${
+                                            selectedPageId === page.id
+                                                ? "border-blue-500"
+                                                : ""
+                                        }`}
+                                    />
+
+                                    <div className="flex items-center gap-2">
+                                        {editingPageId === page.id ? (
+                                            <>
+                                                <input
+                                                    type="number"
+                                                    value={editedPageNumber}
+                                                    onChange={(e) => setEditedPageNumber(e.target.value)}
+                                                    className="border-2 rounded w-16 p-1"
+                                                />
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => savePageNumber(page.id)}
+                                                    aria-label="Save page number"
+                                                >
+                                                    <Check size={16} />
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setEditingPageId(null)}
+                                                    aria-label="Cancel editing"
+                                                >
+                                                    <X size={16} />
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <p className="font-bold">
+                                                    Page {page.pageNumber}
+                                                </p>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setEditingPageId(page.id)
+                                                        setEditedPageNumber(String(page.pageNumber))
+                                                    }}
+                                                    aria-label="Rename page"
+                                                >
+                                                    <Pencil size={16} />
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => deletePage(page.id)}
+                                        className="bg-red-600 p-2 rounded-lg"
+                                    >
+                                        <Trash />
+                                    </button>
+                                </div>
+                            ))}
+
+                        {/* Add new page */}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                clearInput()
+                                fileInputRef.current?.click()
+                            }}
+                            className="flex flex-col items-center justify-center gap-2 w-40 h-64 border-2 border-dashed rounded-lg text-gray-500 hover:text-gray-800 hover:border-gray-500"
+                            aria-label="Add a new page"
+                        >
+                            <Plus size={40} />
+                            <span className="font-bold">Add page</span>
+                        </button>
+
+                    </div>
                 </div>
 
                 <button

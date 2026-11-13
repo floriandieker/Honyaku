@@ -22,7 +22,7 @@ mindmap
       Filter: Eigene vs. Öffentliche Projekte
       Projekt umbenennen & löschen
     Manga & Seiten Editor
-      Bilder Upload bis 2 MB
+      Bilder Upload bis 6 MB
       Originaltext & Übersetzung erfassen
       Mehrsprachigkeit EN / JA / DE
       Seiten-Reihenfolge verschieben
@@ -72,7 +72,7 @@ mindmap
 
 ```mermaid
 flowchart LR
-    A[Dashboard /projects] -->|Klick 'New Project'| B[Projekt anlegen]
+    A[Dashboard /projects/my-projects] -->|Klick 'New Project'| B[Projekt anlegen]
     B -->|Name, Sichtbarkeit & Cover| C[Projekt erstellt]
     A -->|Filter: 'My projects'| D[Eigene Projekte verwalten]
     A -->|Filter: 'Public projects'| E[Öffentliche Projekte durchstöbern]
@@ -82,7 +82,7 @@ flowchart LR
 ### Projekt-Metadaten & Sichtbarkeit
 - **Öffentlich (`PUBLIC`)**: Erscheint unter "Public projects", ist für alle angemeldeten Nutzer lesbar und kommentierbar.
 - **Privat (`PRIVATE`)**: Erscheint ausschließlich unter "My projects" für den Ersteller. Fremdzugriffe (auch auf Bild-URLs) werden mit HTTP 403 / 404 abgewiesen.
-- **Projekt-Cover**: Upload von Bildern im Format JPG, PNG oder WebP (bis 2 MB). Bei Aktualisierung wird das vorherige Coverbild in Vercel Blob automatisch gelöscht, um Speicherleichen zu verhindern.
+- **Projekt-Cover**: Upload von Bildern im Format JPG, PNG oder WebP (bis 6 MB). Bei Aktualisierung wird das vorherige Coverbild in Vercel Blob automatisch gelöscht, um Speicherleichen zu verhindern.
 - **Projekt löschen**: Vollständige kaskadierende Bereinigung der Datenbank sowie physische Löschung aller hochgeladenen Seiten und des Covers aus Vercel Blob.
 
 ---
@@ -149,7 +149,7 @@ sequenceDiagram
 
 - **Benutzername & E-Mail ändern**: Validierung auf minimale Länge, E-Mail-Format und automatische Prüfung gegen Duplikate in der Datenbank.
 - **Avatar-Upload**:
-  - Unterstützt JPG, PNG und WebP bis 2 MB.
+  - Unterstützt JPG, PNG und WebP bis 6 MB.
   - Bild wird in einem privaten Pfad (`avatars/{userId}/{uuid}`) in Vercel Blob gespeichert.
   - Das alte Profilbild wird gelöscht.
   - Sofortige Anzeige des Profilbilds in der Navigationsleiste des Headers.

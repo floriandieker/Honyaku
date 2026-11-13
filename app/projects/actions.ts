@@ -31,8 +31,8 @@ export async function updateProjectCover(
         return { error: 'Only JPG, PNG and WebP images are allowed.' }
     }
 
-    if (coverImage.size > 2 * 1024 * 1024) {
-        return { error: 'Cover image must not exceed 2 MB.' }
+    if (coverImage.size > 6 * 1024 * 1024) {
+        return { error: 'Cover image must not exceed 6 MB.' }
     }
 
     const project = await prisma.project.findFirst({
@@ -80,7 +80,7 @@ export async function updateProjectCover(
             }
         }
 
-        revalidatePath('/projects')
+        revalidatePath('/projects/my-projects')
 
         return { success: true }
 
@@ -139,7 +139,7 @@ export async function renameProject(
             }
         })
 
-        revalidatePath('/projects')
+        revalidatePath('/projects/my-projects')
 
         return { success: true }
 
@@ -190,7 +190,7 @@ export async function updateProjectVisibility(
             }
         })
 
-        revalidatePath('/projects')
+        revalidatePath('/projects/my-projects')
 
         return { success: true }
 
@@ -257,7 +257,8 @@ export async function deleteProject(projectId: string) {
             }
         }
 
-        revalidatePath('/projects')
+        revalidatePath('/projects/my-projects')
+        revalidatePath('/projects/discover')
         revalidatePath(`/projects/${projectId}`)
 
         return { success: true }

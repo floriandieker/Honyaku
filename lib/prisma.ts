@@ -9,8 +9,15 @@ const adapter = new PrismaNeon({
   connectionString: process.env.DATABASE_URL!,
 });
 
+// In development the client is cached on globalThis so hot reloads don't open new
+// connections. After `prisma generate` the PrismaClient class is a new one, so a
+// cached instance of the old class is replaced instead of reused (otherwise new
+// models/fields are missing until the dev server is restarted).
+const cachedPrisma =
+  globalForPrisma.prisma instanceof PrismaClient ? globalForPrisma.prisma : undefined;
+
 export const prisma =
-  globalForPrisma.prisma ??
+  cachedPrisma ??
   new PrismaClient({
     adapter,
   });

@@ -36,7 +36,7 @@ export default function Login() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <label htmlFor="passwort">
+                    <label htmlFor="password">
                         Password
                     </label>
 
@@ -59,7 +59,7 @@ export default function Login() {
                         <div className="flex gap-4">
                             <input type="checkbox" id="rememberMe" />
                             <label htmlFor="rememberMe" className="text-gray-400">
-                                Rember me
+                                Remember me
                             </label>
                             <a href="#" className="text-blue-600">
                                 Forgot your password?

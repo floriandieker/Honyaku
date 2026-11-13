@@ -10,6 +10,8 @@ import {
     updateProjectVisibility,
     deleteProject
 } from './actions'
+import { updateProjectOriginalLanguage } from './[slug]/edit/actions'
+import { LANGUAGES } from '@/lib/languages'
 
 type ProjectVisibility = 'PUBLIC' | 'PRIVATE'
 
@@ -17,12 +19,14 @@ type ProjectCardEditorProps = {
     projectId: string
     projectName: string
     visibility: ProjectVisibility
+    originalLanguage: string | null
 }
 
 export default function ProjectCardEditor({
     projectId,
     projectName,
-    visibility
+    visibility,
+    originalLanguage
 }: ProjectCardEditorProps) {
     const router = useRouter()
     const fileInputRef = useRef<HTMLInputElement>(null)
@@ -30,6 +34,7 @@ export default function ProjectCardEditor({
     const [isOpen, setIsOpen] = useState(false)
     const [name, setName] = useState(projectName)
     const [currentVisibility, setCurrentVisibility] = useState(visibility)
+    const [currentOriginalLanguage, setCurrentOriginalLanguage] = useState(originalLanguage ?? '')
     const [coverFile, setCoverFile] = useState<File | null>(null)
 
     const [isSaving, setIsSaving] = useState(false)
@@ -52,6 +57,18 @@ export default function ProjectCardEditor({
                 const result = await updateProjectVisibility(
                     projectId,
                     currentVisibility
+                )
+
+                if ('error' in result) {
+                    alert(result.error)
+                    return
+                }
+            }
+
+            if (currentOriginalLanguage !== (originalLanguage ?? '')) {
+                const result = await updateProjectOriginalLanguage(
+                    projectId,
+                    currentOriginalLanguage || null
                 )
 
                 if ('error' in result) {
@@ -116,6 +133,7 @@ export default function ProjectCardEditor({
 
         setName(projectName)
         setCurrentVisibility(visibility)
+        setCurrentOriginalLanguage(originalLanguage ?? '')
         setCoverFile(null)
 
         if (fileInputRef.current) {
@@ -130,6 +148,7 @@ export default function ProjectCardEditor({
     const hasChanges =
         name.trim() !== projectName ||
         currentVisibility !== visibility ||
+        currentOriginalLanguage !== (originalLanguage ?? '') ||
         coverFile !== null
 
     return (
@@ -201,6 +220,29 @@ export default function ProjectCardEditor({
                             >
                                 <option value="PRIVATE">Private</option>
                                 <option value="PUBLIC">Public</option>
+                            </select>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor={`original-language-${projectId}`} className="font-medium">
+                                Original language
+                            </label>
+
+                            <select
+                                id={`original-language-${projectId}`}
+                                value={currentOriginalLanguage}
+                                onChange={(event) =>
+                                    setCurrentOriginalLanguage(event.target.value)
+                                }
+                                disabled={isBusy}
+                                className="border rounded-lg px-3 py-2"
+                            >
+                                <option value="">Not set</option>
+                                {LANGUAGES.map((language) => (
+                                    <option key={language.code} value={language.code}>
+                                        {language.name}
+                                    </option>
+                                ))}
                             </select>
                         </div>
 

@@ -4,6 +4,7 @@ import { verifySession } from '@/lib/session'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { markNotificationAsRead } from './actions'
+import { formatDateTime } from "@/lib/formatDate"
 
 export const instant = false
 
@@ -78,7 +79,7 @@ export default async function NotificationsPage() {
 
                         <div className="flex justify-between items-center gap-4">
                             <time className="text-sm text-gray-500">
-                                {notification.createdAt.toLocaleString()}
+                                {formatDateTime(notification.createdAt)}
                             </time>
 
                             <form action={markNotificationAsRead}>

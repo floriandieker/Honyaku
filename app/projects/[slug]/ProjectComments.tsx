@@ -4,6 +4,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createProjectComment } from './actions'
+import { formatDateTime } from "@/lib/formatDate"
 
 type Comment = {
     id: string
@@ -96,7 +97,7 @@ export default function ProjectComments({
                             </span>
 
                             <time className="text-sm text-gray-500">
-                                {new Date(comment.createdAt).toLocaleString()}
+                                {formatDateTime(comment.createdAt)}
                             </time>
                         </div>
 

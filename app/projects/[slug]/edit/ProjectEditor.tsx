@@ -1,7 +1,8 @@
 
 'use client'
 
-import { Trash, Pencil, Check, X, Plus } from "lucide-react"
+import { Trash, Pencil, Check, X, Plus, ImageIcon } from "lucide-react"
+import ImageWithPlaceholder from "@/app/_components/ImageWithPlaceholder"
 import { useRef, useState, useEffect } from "react"
 import { ProjectVisibility } from '@/app/generated/prisma/client'
 import {
@@ -10,8 +11,11 @@ import {
     uploadPageImage,
     updatePage,
     deletePageFromDatabase,
-    updatePageNumber
+    updatePageNumber,
+    updateProjectOriginalLanguage
 } from "./actions"
+import { LANGUAGES } from "@/lib/languages"
+import { updateProjectCover } from "../../actions"
 
 type SavedPage = {
     id: string
@@ -26,16 +30,21 @@ type ProjectEditorProps = {
     projectId: string
     projectName: string
     visibility: ProjectVisibility
+    originalLanguage?: string | null
     initialPages: SavedPage[]
+    coverImageUrl?: string | null
 }
 
 export default function ProjectEditor({
     projectId,
     projectName,
     visibility,
-    initialPages
+    originalLanguage = null,
+    initialPages,
+    coverImageUrl = null
 }: ProjectEditorProps) {
 
+    const [currentCoverImageUrl, setCurrentCoverImageUrl] = useState<string | null>(coverImageUrl)
     const [selectedFile, setSelectedFile] = useState<File | null>(null)
     const [previewUrl, setPreviewUrl] = useState<string | null>(null)
     const [selectedPageImageUrl, setSelectedPageImageUrl] = useState<string | null>(null)
@@ -47,6 +56,7 @@ export default function ProjectEditor({
 
     const [savedPages, setSavedPages] = useState<SavedPage[]>(initialPages)
     const [projectVisibility, setProjectVisibility] = useState(visibility)
+    const [projectOriginalLanguage, setProjectOriginalLanguage] = useState(originalLanguage ?? "")
 
     const [isEditingProjectName, setIsEditingProjectName] = useState(false)
     const [editedProjectName, setEditedProjectName] = useState(projectName)
@@ -73,6 +83,20 @@ export default function ProjectEditor({
         }
     }, [selectedFile])
 
+    function selectCoverForViewing() {
+        if (!currentCoverImageUrl) return
+
+        setSelectedPageId("cover")
+        setSelectedPageImageUrl(currentCoverImageUrl)
+        setSelectedFile(null)
+        setOriginalText("")
+        setTranslatedText("")
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = ""
+        }
+    }
+
     function selectPageForEditing(page: SavedPage) {
         setSelectedPageId(page.id)
         setSelectedPageImageUrl(page.imageUrl)
@@ -88,6 +112,36 @@ export default function ProjectEditor({
     }
 
     async function savePage() {
+        if (selectedPageId === "cover") {
+            if (!selectedFile) {
+                alert("Please select a new cover image to update.")
+                return
+            }
+
+            setIsSavingPage(true)
+
+            try {
+                const result = await updateProjectCover(projectId, selectedFile)
+
+                if ("error" in result && result.error) {
+                    alert(result.error)
+                    return
+                }
+
+                if (previewUrl) {
+                    setCurrentCoverImageUrl(previewUrl)
+                }
+                clearInput()
+                alert("Cover updated successfully!")
+            } catch (error) {
+                console.error("Error updating cover:", error)
+                alert("An error occurred while updating the cover.")
+            } finally {
+                setIsSavingPage(false)
+            }
+            return
+        }
+
         if (!selectedPageId && !selectedFile) {
             alert("Please select an image.")
             return
@@ -268,6 +322,16 @@ export default function ProjectEditor({
             return
         }
 
+        const languageResult = await updateProjectOriginalLanguage(
+            projectId,
+            projectOriginalLanguage || null
+        )
+
+        if (languageResult.error) {
+            alert(languageResult.error)
+            return
+        }
+
         alert('Changes saved successfully!')
     }
 
@@ -333,14 +397,31 @@ export default function ProjectEditor({
                     </select>
 
                     <select
+                        id="original-language"
+                        value={projectOriginalLanguage}
+                        onChange={(e) => setProjectOriginalLanguage(e.target.value)}
+                        title="Original language"
+                        className="border-2 rounded p-2"
+                    >
+                        <option value="">Original language…</option>
+                        {LANGUAGES.map((language) => (
+                            <option key={language.code} value={language.code}>
+                                Original: {language.name}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
                         id="translation-language"
                         value={translationLanguage}
                         onChange={(e) => setTranslationLanguage(e.target.value)}
                         className="border-2 rounded p-2"
                     >
-                        <option value="EN">English</option>
-                        <option value="JA">Japanese</option>
-                        <option value="DE">German</option>
+                        {LANGUAGES.map((language) => (
+                            <option key={language.code} value={language.code}>
+                                {language.name}
+                            </option>
+                        ))}
                     </select>
                 </div>
 
@@ -350,15 +431,16 @@ export default function ProjectEditor({
                         className="flex w-160 h-150 border-2 items-center justify-center overflow-hidden relative cursor-pointer"
                     >
                         {previewUrl || selectedPageImageUrl ? (
-                            <img
+                            <ImageWithPlaceholder
                                 src={previewUrl ?? selectedPageImageUrl ?? ""}
-                                alt="Selected page"
+                                wrapperClassName="w-full h-full"
                                 className="w-full h-full object-contain"
+                                placeholder={<ImageIcon size={48} />}
                             />
                         ) : (
                             <div className="flex items-center gap-2">
                                 <span className="font-bold text-4xl">+</span>
-                                <span>ad a page</span>
+                                <span>Add a page</span>
                             </div>
                         )}
 
@@ -374,17 +456,19 @@ export default function ProjectEditor({
 
                     <div className="flex gap-2">
                         <textarea
-                            placeholder="Original text"
+                            placeholder={selectedPageId === "cover" ? "Cover has no text" : "Original text"}
                             value={originalText}
                             onChange={(e) => setOriginalText(e.target.value)}
-                            className="border-2 w-85 p-4"
+                            disabled={selectedPageId === "cover"}
+                            className={`border-2 w-85 p-4 ${selectedPageId === "cover" ? "bg-gray-100 cursor-not-allowed" : ""}`}
                         />
 
                         <textarea
-                            placeholder="Translation"
+                            placeholder={selectedPageId === "cover" ? "Cover has no text" : "Translation"}
                             value={translatedText}
                             onChange={(e) => setTranslatedText(e.target.value)}
-                            className="border-2 w-85 p-4"
+                            disabled={selectedPageId === "cover"}
+                            className={`border-2 w-85 p-4 ${selectedPageId === "cover" ? "bg-gray-100 cursor-not-allowed" : ""}`}
                         />
                     </div>
                 </div>
@@ -398,9 +482,11 @@ export default function ProjectEditor({
                     >
                         {isSavingPage
                             ? "Saving..."
-                            : selectedPageId
-                                ? "Update page"
-                                : "Save page"}
+                            : selectedPageId === "cover"
+                                ? "Update cover"
+                                : selectedPageId
+                                    ? "Update page"
+                                    : "Save page"}
                     </button>
 
                     <button
@@ -417,6 +503,26 @@ export default function ProjectEditor({
                 <div className="w-full mt-4">
                     <div className="flex flex-wrap w-full gap-4">
 
+                        {currentCoverImageUrl && (
+                            <div className="flex flex-col items-center gap-2 w-40">
+                                <ImageWithPlaceholder
+                                    src={currentCoverImageUrl}
+                                    onClick={selectCoverForViewing}
+                                    className="w-full h-full object-contain"
+                                    placeholder={<ImageIcon size={32} />}
+                                    wrapperClassName={`w-full h-48 border-2 rounded cursor-pointer ${
+                                        selectedPageId === "cover"
+                                            ? "border-blue-500"
+                                            : ""
+                                    }`}
+                                />
+
+                                <div className="flex items-center gap-2">
+                                    <p className="font-bold">Cover</p>
+                                </div>
+                            </div>
+                        )}
+
                         {[...savedPages]
                             .sort((a, b) => a.pageNumber - b.pageNumber)
                             .map((page) => (
@@ -424,11 +530,12 @@ export default function ProjectEditor({
                                     key={page.id}
                                     className="flex flex-col items-center gap-2 w-40"
                                 >
-                                    <img
+                                    <ImageWithPlaceholder
                                         src={page.imageUrl}
-                                        alt={`Page ${page.pageNumber}`}
                                         onClick={() => selectPageForEditing(page)}
-                                        className={`w-full h-48 object-contain border-2 rounded cursor-pointer ${
+                                        className="w-full h-full object-contain"
+                                        placeholder={<ImageIcon size={32} />}
+                                        wrapperClassName={`w-full h-48 border-2 rounded cursor-pointer ${
                                             selectedPageId === page.id
                                                 ? "border-blue-500"
                                                 : ""

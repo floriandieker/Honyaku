@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma"
 import { CircleUser, MessageCircle } from "lucide-react"
 import { connection } from "next/server"
 import Link from "next/link"
+import ImageWithPlaceholder from "./ImageWithPlaceholder"
 
 export function HeaderSkeleton() {
     return (
@@ -66,27 +67,21 @@ export async function HeaderContent() {
 
     return (
         <header className="bg-white flex p-4 items-center justify-between border-2 sticky top-0 right-0 left-0 z-50">
-            <div className="flex gap-5 items-center">
-                <div className="text-green-800 text-2xl">
-                    <img src="/LogoTransparent.png" alt="" />
-                </div>
-
-                <nav>
-                    <ul className="flex gap-5">
-                        <li>
-                            <NavItems href="/">Home</NavItems>
-                        </li>
-                        <li className={!session ? "hidden" : "block"}>
-                            <NavItems href="/projects">Projects</NavItems>
-                        </li>
-                        <li>
-                            <NavItems href="/language-libraries">
-                                Language libraries
-                            </NavItems>
-                        </li>
-                    </ul>
-                </nav>
-            </div>
+                <nav className="flex gap-5 items-center">
+                    <div className="text-green-800 text-2xl">
+                        <Link href="/">
+                            <img src="/LogoTransparent.png" alt="" />
+                        </Link>
+                    </div>
+                        <ul className="flex gap-5">
+                            <li className={!session ? "hidden" : "block"}>
+                                <NavItems href="/projects/my-projects">My Projects</NavItems>
+                            </li>
+                            <li className={!session ? "hidden" : "block"}>
+                                <NavItems href="/projects/discover">Discover Projects</NavItems>
+                            </li>
+                        </ul>
+                    </nav>
 
             <div className="flex gap-4 pr-8">
                 {session ? (
@@ -114,10 +109,11 @@ export async function HeaderContent() {
                             aria-label="Profile"
                         >
                             {profileImageUrl ? (
-                                <img
+                                <ImageWithPlaceholder
                                     src={profileImageUrl}
-                                    alt={`${user?.username ?? "User"} profile`}
+                                    wrapperClassName="w-8 h-8"
                                     className="w-8 h-8 rounded-full object-cover border border-gray-300"
+                                    placeholder={<CircleUser size={22} />}
                                 />
                             ) : (
                                 <CircleUser size={22} />
@@ -129,7 +125,7 @@ export async function HeaderContent() {
                                 type="submit"
                                 className="hover:cursor-pointer hover:text-green-600"
                             >
-                                log out
+                                Log out
                             </button>
                         </form>
                     </>

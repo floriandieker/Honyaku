@@ -4,6 +4,8 @@ import { put, del } from '@vercel/blob'
 import { verifySession } from '@/lib/session'
 import { prisma } from '@/lib/prisma'
 import { ProjectVisibility } from '@/app/generated/prisma/client'
+import { isLanguageCode } from '@/lib/languages'
+import { revalidatePath } from 'next/cache'
 
 
 export async function uploadPageImage(
@@ -38,14 +40,14 @@ export async function uploadPageImage(
 
     const allowedLanguages = ['EN', 'JA', 'DE']
 
-    const maxFileSize = 2 * 1024 * 1024
+    const maxFileSize = 6 * 1024 * 1024
 
     if (!allowedTypes.includes(file.type)) {
         return { error: 'Invalid file type.' }
     }
 
     if (file.size > maxFileSize) {
-        return { error: 'File size must not exceed 2 MB.' }
+        return { error: 'File size must not exceed 6 MB.' }
     }
 
     if (file.size === 0) {
@@ -164,14 +166,14 @@ export async function updatePage(
             'image/webp',
         ]
 
-        const maxFileSize = 2 * 1024 * 1024
+        const maxFileSize = 6 * 1024 * 1024
 
         if (!allowedTypes.includes(file.type)) {
             return { error: 'Invalid file type.' }
         }
 
         if (file.size > maxFileSize) {
-            return { error: 'File size must not exceed 2 MB.' }
+            return { error: 'File size must not exceed 6 MB.' }
         }
 
         if (file.size === 0) {
@@ -452,6 +454,39 @@ export async function updateProjectVisibility(
             visibility,
         },
     })
+
+    return { success: true }
+}
+export async function updateProjectOriginalLanguage(
+    projectId: string,
+    originalLanguage: string | null
+) {
+    const session = await verifySession()
+
+    if (!session?.userId) {
+        return { error: 'You must be logged in.' }
+    }
+
+    if (originalLanguage && !isLanguageCode(originalLanguage)) {
+        return { error: 'Invalid original language.' }
+    }
+
+    const result = await prisma.project.updateMany({
+        where: {
+            id: projectId,
+            createdBy: session.userId,
+        },
+        data: {
+            originalLanguage: originalLanguage || null,
+        },
+    })
+
+    if (result.count === 0) {
+        return { error: 'Project not found or access denied.' }
+    }
+
+    revalidatePath('/projects/my-projects')
+    revalidatePath(`/projects/${projectId}`)
 
     return { success: true }
 }

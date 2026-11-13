@@ -30,13 +30,13 @@ export default function Home() {
                         <div className="w-100 h-95">
                             <img
                                 src="/Files.jpg"
-                                alt="community Pic"
+                                alt="Create Projects preview"
                                 className="block w-full h-auto"
                             />
                         </div>
 
                         <div className="absolute text-4xl right-35 top-40">
-                            Create Projekts
+                            Create Projects
                         </div>
                     </div>
 
@@ -44,7 +44,7 @@ export default function Home() {
                         <div className="w-100 h-95">
                             <img
                                 src="/Library.jpg"
-                                alt="community Pic"
+                                alt="Language Libraries preview"
                                 className="block w-full h-auto"
                             />
                         </div>
@@ -58,7 +58,7 @@ export default function Home() {
                         <div className="w-100 h-95">
                             <img
                                 src="/onlineCommunity.jpg"
-                                alt="community Pic"
+                                alt="Translation Community preview"
                                 className="block w-full h-auto"
                             />
                         </div>

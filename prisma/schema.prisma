@@ -20,6 +20,7 @@ model User {
   projects             Project[]
   projectComments      ProjectComment[]             @relation("ProjectCommentAuthor")
   commentNotifications ProjectCommentNotification[] @relation("NotificationRecipient")
+  pageBookmarks        PageBookmark[]
 }
 
 model Project {
@@ -30,9 +31,11 @@ model Project {
   createdBy     String
   visibility    ProjectVisibility @default(PRIVATE)
   coverImageUrl String?
+  originalLanguage String?
   pages         Page[]
   user          User              @relation(fields: [createdBy], references: [id])
   comments      ProjectComment[]
+  pageBookmarks PageBookmark[]
 }
 
 model Page {
@@ -42,8 +45,24 @@ model Page {
   projectId    String
   project      Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
   translations Translation[]
+  bookmarks    PageBookmark[]
 
   @@unique([projectId, pageNumber])
+}
+
+// One bookmarked page per user and project
+model PageBookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  projectId String
+  pageId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
 }
 
 model CommunityPost {

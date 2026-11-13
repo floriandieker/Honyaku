@@ -94,14 +94,14 @@ export async function updateProfileImage(file: File) {
         'image/webp',
     ]
 
-    const maxFileSize = 2 * 1024 * 1024
+    const maxFileSize = 6 * 1024 * 1024
 
     if (!allowedTypes.includes(file.type)) {
         return { error: 'Invalid file type.' }
     }
 
     if (file.size > maxFileSize) {
-        return { error: 'File size must not exceed 2 MB.' }
+        return { error: 'File size must not exceed 6 MB.' }
     }
 
     if (file.size === 0) {

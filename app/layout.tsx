@@ -32,7 +32,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Header />
         </Suspense>
         {children}
-        <Footer />
       </body>
     </html>
   );

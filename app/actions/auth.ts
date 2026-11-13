@@ -2,7 +2,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { createSession, deletSession } from '@/lib/session'
+import { createSession, deleteSession } from '@/lib/session'
 import { redirect } from 'next/navigation'
 import {
     SignupFormSchema,
@@ -111,10 +111,10 @@ export async function login(state: LoginFormState, formData: FormData) {
 
     await createSession(user.id);
 
-    redirect("/projects");
+    redirect("/projects/my-projects");
 }
 
 export async function logout() {
-    await deletSession();
+    await deleteSession();
     redirect("/");
 }

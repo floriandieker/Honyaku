@@ -74,7 +74,7 @@ Eine detaillierte Übersicht über die Kernkomponenten, Server Actions und Konfi
 - **Funktion**: Server Actions für Authentifizierungsvorgänge.
 - **Wichtigste Funktionen**:
   - `signup(state, formData)`: Hash-Erstellung mit `argon2id`, Benutzeranlage in PostgreSQL und Fehlerabfang bei Duplikaten (Prisma Error `P2002`).
-  - `login(state, formData)`: Benutzerabfrage über Username oder E-Mail, Hash-Abgleich via `argon2.verify`, Session-Erstellung und Weiterleitung auf `/projects`.
+  - `login(state, formData)`: Benutzerabfrage über Username oder E-Mail, Hash-Abgleich via `argon2.verify`, Session-Erstellung und Weiterleitung auf `/projects/my-projects`.
   - `logout()`: Löschen des Session-Cookies und Weiterleitung zur Startseite.
 
 ---
@@ -114,7 +114,7 @@ Eine detaillierte Übersicht über die Kernkomponenten, Server Actions und Konfi
 
 ### [projects/actions.ts](file:///Users/floriandieker/Documents/Developer/Syntax/SyntaxProjekte/AbschlussProjektFullStack/abschlussprojekt-module4-florian-dieker/app/projects/actions.ts)
 - **Wichtigste Funktionen**:
-  - `updateProjectCover(projectId, file)`: Validiert MIME-Type (JPG, PNG, WebP) und max. 2 MB, lädt Bild in Vercel Blob hoch und löscht das alte Cover.
+  - `updateProjectCover(projectId, file)`: Validiert MIME-Type (JPG, PNG, WebP) und max. 6 MB, lädt Bild in Vercel Blob hoch und löscht das alte Cover.
   - `renameProject(projectId, name)`: Prüft Besitz und benennt Projekt um.
   - `updateProjectVisibility(projectId, visibility)`: Schaltet zwischen `PUBLIC` und `PRIVATE` um.
   - `deleteProject(projectId)`: Löscht Projekt in der DB kaskadierend und entfernt Cover sowie alle zugehörigen Seitengrafiken aus Vercel Blob.

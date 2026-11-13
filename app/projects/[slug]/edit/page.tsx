@@ -56,12 +56,18 @@ export default async function Page({
         translationLanguage: page.translations[0]?.language ?? "EN",
     }))
 
+    const coverImageUrl = project.coverImageUrl
+        ? `/api/page-image?pathname=${encodeURIComponent(project.coverImageUrl)}`
+        : null
+
     return (
         <ProjectEditor
             projectId={project.id}
             projectName={project.projectName}
             visibility={project.visibility}
+            originalLanguage={project.originalLanguage}
             initialPages={savedPages}
+            coverImageUrl={coverImageUrl}
         />
     )
 }

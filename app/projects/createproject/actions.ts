@@ -6,11 +6,13 @@ import { prisma } from '@/lib/prisma'
 import { verifySession } from '@/lib/session'
 import { ProjectVisibility } from '@/app/generated/prisma/client'
 import { revalidatePath } from 'next/cache'
+import { isLanguageCode } from '@/lib/languages'
 
 export async function createProject(
     projectName: string,
     visibility: ProjectVisibility,
-    coverImage: File | null
+    coverImage: File | null,
+    originalLanguage: string | null = null
 ) {
     const session = await verifySession()
 
@@ -22,6 +24,10 @@ export async function createProject(
 
     if (!name) {
         return { error: 'Project name is required.' }
+    }
+
+    if (originalLanguage && !isLanguageCode(originalLanguage)) {
+        return { error: 'Invalid original language.' }
     }
 
     let coverImageUrl: string | null = null
@@ -40,8 +46,8 @@ export async function createProject(
                 return { error: 'Only JPG, PNG and WebP images are allowed.' }
             }
 
-            if (coverImage.size > 2 * 1024 * 1024) {
-                return { error: 'Cover image must not exceed 2 MB.' }
+            if (coverImage.size > 6 * 1024 * 1024) {
+                return { error: 'Cover image must not exceed 6 MB.' }
             }
 
             const blob = await put(
@@ -62,13 +68,14 @@ export async function createProject(
                 projectName: name,
                 visibility,
                 coverImageUrl,
+                originalLanguage: originalLanguage || null,
                 createdBy: session.userId,
             },
         })
 
         projectCreated = true
 
-        revalidatePath('/projects')
+        revalidatePath('/projects/my-projects')
 
         return {
             success: true,

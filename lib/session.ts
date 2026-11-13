@@ -51,9 +51,10 @@ export async function verifySession() {
     }
 }
 
-export async function deletSession() {
+export async function deleteSession() {
     const cookieStore = await cookies();
 
     cookieStore.delete("session");
-
 }
+
+export const deletSession = deleteSession;

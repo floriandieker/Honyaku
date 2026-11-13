@@ -3,7 +3,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Pencil, Check, X } from 'lucide-react'
+import { Pencil, Check, X, CircleUser } from 'lucide-react'
+import ImageWithPlaceholder from "@/app/_components/ImageWithPlaceholder"
 import {
     updateProfileField,
     updateProfileImage
@@ -148,10 +149,11 @@ export default function ProfileEditor({
                     <div className="relative w-36 h-36">
 
                         {previewUrl || currentImageUrl ? (
-                            <img
+                            <ImageWithPlaceholder
                                 src={previewUrl ?? currentImageUrl ?? ''}
-                                alt="Profile picture"
+                                wrapperClassName="w-full h-full"
                                 className="w-full h-full rounded-full object-cover border-2"
+                                placeholder={<CircleUser size={64} />}
                             />
                         ) : (
                             <div className="w-full h-full rounded-full border-2 flex items-center justify-center text-4xl font-bold">
@@ -182,7 +184,7 @@ export default function ProfileEditor({
                     </div>
 
                     <p className="text-sm text-gray-500">
-                        JPG, PNG or WEBP. Maximum 2 MB.
+                        JPG, PNG or WEBP. Maximum 6 MB.
                     </p>
 
                     {selectedFile && (

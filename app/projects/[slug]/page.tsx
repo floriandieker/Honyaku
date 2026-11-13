@@ -12,12 +12,18 @@ type ProjectPageProps = {
     params: Promise<{
         slug: string
     }>
+    searchParams: Promise<{
+        lang?: string | string[]
+    }>
 }
 
 export default async function ProjectPage({
     params,
+    searchParams,
 }: ProjectPageProps) {
     const { slug } = await params
+    const { lang } = await searchParams
+    const initialLanguage = typeof lang === 'string' ? lang : null
 
     const session = await verifySession()
 
@@ -71,6 +77,18 @@ export default async function ProjectPage({
         notFound()
     }
 
+    const bookmark = await prisma.pageBookmark.findUnique({
+        where: {
+            userId_projectId: {
+                userId: session.userId,
+                projectId: project.id,
+            },
+        },
+        select: {
+            pageId: true,
+        },
+    })
+
     const savedPages = project.pages.map((page) => ({
         id: page.id,
         pageNumber: page.pageNumber,
@@ -94,7 +112,18 @@ export default async function ProjectPage({
                 </p>
             </div>
 
-            <ProjectViewer pages={savedPages} />
+            <ProjectViewer
+                projectId={project.id}
+                bookmarkedPageId={bookmark?.pageId ?? null}
+                pages={savedPages}
+                originalLanguage={project.originalLanguage}
+                initialLanguage={initialLanguage}
+                coverImageUrl={
+                    project.coverImageUrl
+                        ? `/api/page-image?pathname=${encodeURIComponent(project.coverImageUrl)}`
+                        : null
+                }
+            />
 
             <ProjectComments
                 projectId={project.id}

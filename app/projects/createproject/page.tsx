@@ -5,6 +5,7 @@ import { createProject } from "./actions"
 import { X } from "lucide-react"
 import { useRef, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { LANGUAGES } from "@/lib/languages"
 
 export default function CreateProject() {
     const router = useRouter()
@@ -16,6 +17,7 @@ export default function CreateProject() {
 
     const [projectName, setProjectName] = useState("")
     const [visibility, setVisibility] = useState<"PUBLIC" | "PRIVATE">("PRIVATE")
+    const [originalLanguage, setOriginalLanguage] = useState("")
 
     useEffect(() => {
         if (!coverImage) {
@@ -35,7 +37,8 @@ export default function CreateProject() {
         const result = await createProject(
             projectName,
             visibility,
-            coverImage
+            coverImage,
+            originalLanguage || null
         )
 
         if (result.error) {
@@ -110,7 +113,7 @@ export default function CreateProject() {
                         )}
 
                         <p className="text-sm text-gray-500">
-                            JPG, PNG or WebP. Maximum 2 MB.
+                            JPG, PNG or WebP. Maximum 6 MB.
                         </p>
                     </div>
 
@@ -132,17 +135,40 @@ export default function CreateProject() {
                             <option value="PRIVATE">Private</option>
                             <option value="PUBLIC">Public</option>
                         </select>
+
+                        <select
+                            value={originalLanguage}
+                            onChange={(e) => setOriginalLanguage(e.target.value)}
+                            className="border-2 p-2 rounded-lg w-full"
+                        >
+                            <option value="">Original language…</option>
+                            {LANGUAGES.map((language) => (
+                                <option key={language.code} value={language.code}>
+                                    {language.name}
+                                </option>
+                            ))}
+                        </select>
                     </div>
                 </div>
 
-                {/* Create project */}
-                <button
-                    type="button"
-                    onClick={handleCreateProject}
-                    className="bg-green-500 p-2 rounded-lg font-bold"
-                >
-                    Create Project
-                </button>
+                {/* Create and cancel buttons */}
+                <div className="flex gap-3">
+                    <button
+                        type="button"
+                        onClick={() => router.push("/projects/my-projects")}
+                        className="bg-gray-500 text-white p-2 rounded-lg font-bold"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleCreateProject}
+                        className="bg-green-500 p-2 rounded-lg font-bold"
+                    >
+                        Create Project
+                    </button>
+                </div>
 
             </div>
         </main>

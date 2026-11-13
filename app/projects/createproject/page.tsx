@@ -139,7 +139,7 @@ export default function CreateProject() {
                 <button
                     type="button"
                     onClick={handleCreateProject}
-                    className="bg-blue-500 p-2 rounded-lg font-bold"
+                    className="bg-green-500 p-2 rounded-lg font-bold"
                 >
                     Create Project
                 </button>

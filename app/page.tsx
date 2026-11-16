@@ -70,9 +70,12 @@ export default function Home() {
                 </div>
 
                 <div className="m-2 mb-10">
-                    <button className="border-2 bg-amber-400 p-4 rounded-2xl hover:scale-120 hover:cursor-pointer">
-                        <Link href="/register">Register Now</Link>
-                    </button>
+                    <Link
+                        href="/register"
+                        className="inline-block border-2 bg-amber-400 p-4 rounded-2xl hover:scale-120 transition-transform"
+                    >
+                        Register Now
+                    </Link>
                 </div>
             </section>
         </main>

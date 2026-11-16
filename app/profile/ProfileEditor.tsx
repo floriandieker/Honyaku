@@ -194,7 +194,7 @@ export default function ProfileEditor({
                                 type="button"
                                 onClick={saveProfileImage}
                                 disabled={isSaving}
-                                className="bg-green-400 rounded p-2 disabled:opacity-50"
+                                className="bg-green-600 hover:bg-green-700 text-white rounded p-2 disabled:opacity-50"
                                 aria-label="Save profile picture"
                             >
                                 <Check size={20} />
@@ -204,7 +204,7 @@ export default function ProfileEditor({
                                 type="button"
                                 onClick={cancelProfileImage}
                                 disabled={isSaving}
-                                className="bg-red-500 rounded p-2 disabled:opacity-50"
+                                className="bg-red-600 hover:bg-red-700 text-white rounded p-2 disabled:opacity-50"
                                 aria-label="Cancel profile picture change"
                             >
                                 <X size={20} />
@@ -237,7 +237,7 @@ export default function ProfileEditor({
                                 type="button"
                                 onClick={() => saveField('username')}
                                 disabled={isSaving}
-                                className="bg-green-400 rounded p-2 disabled:opacity-50"
+                                className="bg-green-600 hover:bg-green-700 text-white rounded p-2 disabled:opacity-50"
                                 aria-label="Save username"
                             >
                                 <Check size={20} />
@@ -247,7 +247,7 @@ export default function ProfileEditor({
                                 type="button"
                                 onClick={cancelEditing}
                                 disabled={isSaving}
-                                className="bg-red-500 rounded p-2 disabled:opacity-50"
+                                className="bg-red-600 hover:bg-red-700 text-white rounded p-2 disabled:opacity-50"
                                 aria-label="Cancel username editing"
                             >
                                 <X size={20} />
@@ -296,7 +296,7 @@ export default function ProfileEditor({
                                 type="button"
                                 onClick={() => saveField('email')}
                                 disabled={isSaving}
-                                className="bg-green-400 rounded p-2 disabled:opacity-50"
+                                className="bg-green-600 hover:bg-green-700 text-white rounded p-2 disabled:opacity-50"
                                 aria-label="Save email"
                             >
                                 <Check size={20} />
@@ -306,7 +306,7 @@ export default function ProfileEditor({
                                 type="button"
                                 onClick={cancelEditing}
                                 disabled={isSaving}
-                                className="bg-red-500 rounded p-2 disabled:opacity-50"
+                                className="bg-red-600 hover:bg-red-700 text-white rounded p-2 disabled:opacity-50"
                                 aria-label="Cancel email editing"
                             >
                                 <X size={20} />

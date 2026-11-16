@@ -105,7 +105,7 @@ export default function CreateProject() {
                                     type="button"
                                     onClick={clearCoverImage}
                                     aria-label="Remove cover image"
-                                    className="bg-red-500 p-1 rounded"
+                                    className="bg-red-600 hover:bg-red-700 text-white p-1 rounded"
                                 >
                                     <X size={16} />
                                 </button>
@@ -156,7 +156,7 @@ export default function CreateProject() {
                     <button
                         type="button"
                         onClick={() => router.push("/projects/my-projects")}
-                        className="bg-gray-500 text-white p-2 rounded-lg font-bold"
+                        className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg font-bold"
                     >
                         Cancel
                     </button>
@@ -164,7 +164,7 @@ export default function CreateProject() {
                     <button
                         type="button"
                         onClick={handleCreateProject}
-                        className="bg-green-500 p-2 rounded-lg font-bold"
+                        className="bg-green-600 hover:bg-green-700 text-white p-2 rounded-lg font-bold"
                     >
                         Create Project
                     </button>

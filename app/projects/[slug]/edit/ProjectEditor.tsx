@@ -541,7 +541,7 @@ export default function ProjectEditor({
                             <button
                                 type="button"
                                 onClick={saveProjectName}
-                                className="bg-green-400 rounded p-2"
+                                className="bg-green-600 hover:bg-green-700 text-white rounded p-2"
                             >
                                 <Check size={20} />
                             </button>
@@ -552,7 +552,7 @@ export default function ProjectEditor({
                                     setEditedProjectName(currentProjectName)
                                     setIsEditingProjectName(false)
                                 }}
-                                className="bg-red-500 rounded p-2"
+                                className="bg-red-600 hover:bg-red-700 text-white rounded p-2"
                             >
                                 <X size={20} />
                             </button>
@@ -573,9 +573,12 @@ export default function ProjectEditor({
                 </div>
 
                 <div className="flex items-center gap-2 p-4">
+                    <label htmlFor="translation-language" className="font-medium">
+                        Translate to
+                    </label>
+
                     <select
                         id="translation-language"
-                        title="Translation language"
                         value={translationLanguage}
                         onChange={(e) => setTranslationLanguage(e.target.value)}
                         className="border-2 rounded p-2"
@@ -764,7 +767,7 @@ export default function ProjectEditor({
                                     <button
                                         type="button"
                                         onClick={() => deletePage(page.id)}
-                                        className="bg-red-600 p-2 rounded-lg"
+                                        className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg"
                                     >
                                         <Trash />
                                     </button>

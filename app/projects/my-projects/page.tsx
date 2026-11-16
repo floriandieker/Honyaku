@@ -147,7 +147,7 @@ async function ProjectsContent() {
                         <div className="flex items-center gap-2">
                             <Link
                                 href="/projects/createproject"
-                                className="border border-green-600 text-green-700 px-3 py-1 rounded-lg hover:bg-green-50 text-sm font-medium"
+                                className="border border-green-600 bg-green-600 text-white px-3 py-1 rounded-lg hover:bg-green-700 hover:border-green-700 text-sm font-medium"
                             >
                                 + Create
                             </Link>

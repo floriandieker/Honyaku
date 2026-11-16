@@ -100,7 +100,7 @@ export default function Register() {
                 <button
                     disabled={pending}
                     type="submit"
-                    className="h-10 w-90 rounded-lg border bg-green-600 hover:cursor-pointer hover:bg-green-700"
+                    className="h-10 w-90 rounded-lg border bg-green-600 text-white hover:cursor-pointer hover:bg-green-700"
                 >
                     Register
                 </button>

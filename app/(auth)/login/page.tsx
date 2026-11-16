@@ -77,8 +77,8 @@ export default function Login() {
                 <button
                     type="submit"
                     disabled={pending}
-                    className="bg-green-500 rounded-lg h-10 w-20
-                    hover:cursor-pointer hover:bg-green-600 hover:text-sm transition"
+                    className="bg-green-600 text-white rounded-lg h-10 w-20
+                    hover:cursor-pointer hover:bg-green-700 hover:text-sm transition"
                 >
                     Login
                 </button>

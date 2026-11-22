@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { login } from "@/app/actions/auth";
 import { useActionState } from "react";
+import PasswordInput from "@/app/_components/PasswordInput";
 
 export default function Login() {
     const [state, action, pending] = useActionState(login, undefined);
@@ -41,12 +42,11 @@ export default function Login() {
                     </label>
 
                     <div className="flex flex-col p-2">
-                        <input
-                            type="password"
+                        <PasswordInput
                             name="password"
                             id="password"
                             placeholder="Enter your password"
-                            className="border rounded-lg focus:border-green-500 p-4"
+                            className="w-full border rounded-lg focus:border-green-500 p-4"
                             required
                         />
 
@@ -85,7 +85,7 @@ export default function Login() {
 
                 <div>
                     <Link href="/register">
-                        Don't have an account?
+                        Don&apos;t have an account?
                     </Link>
                     <a href="/register" className="text-blue-600">
                         Sign up

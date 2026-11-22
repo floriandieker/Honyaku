@@ -3,6 +3,7 @@
 
 import { signup } from '@/app/actions/auth'
 import { useActionState } from 'react';
+import PasswordInput from "@/app/_components/PasswordInput";
 
 export default function Register() {
     const [state, action, pending] = useActionState(signup, undefined);
@@ -49,9 +50,8 @@ export default function Register() {
                 <div className="flex gap-4">
                     <div className="flex flex-col gap-2">
                         <label htmlFor="password">Password</label>
-                        <input
+                        <PasswordInput
                             name="password"
-                            type="password"
                             id="password"
                             placeholder="Enter your password"
                             required
@@ -66,9 +66,8 @@ export default function Register() {
 
                     <div className="flex flex-col gap-2">
                         <label htmlFor="confirm-password">Confirm Password</label>
-                        <input
+                        <PasswordInput
                             name="confirmPassword"
-                            type="password"
                             id="confirm-password"
                             placeholder="Confirm your password"
                             required

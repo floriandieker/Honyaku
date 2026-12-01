@@ -5,7 +5,7 @@ import { Trash, Trash2, Pencil, Check, X, Plus, ImageIcon, ArrowLeft, Settings }
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import ImageWithPlaceholder from "@/app/_components/ImageWithPlaceholder"
-import { useRef, useState, useEffect } from "react"
+import { useRef, useState } from "react"
 import { ProjectVisibility } from '@/app/generated/prisma/client'
 import {
     renameProject,
@@ -80,26 +80,24 @@ export default function ProjectEditor({
 
     const fileInputRef = useRef<HTMLInputElement>(null)
 
-    useEffect(() => {
-        if (!selectedFile) {
-            setPreviewUrl(null)
-            return
+    // Creates the preview URL when the file is chosen (instead of in an effect) and frees
+    // the previous one. `keepPreviewUrl` is used when the preview has just become the
+    // displayed cover image, so that URL must stay valid.
+    function changeSelectedFile(file: File | null, keepPreviewUrl = false) {
+        if (previewUrl && !keepPreviewUrl) {
+            URL.revokeObjectURL(previewUrl)
         }
 
-        const url = URL.createObjectURL(selectedFile)
-        setPreviewUrl(url)
-
-        return () => {
-            URL.revokeObjectURL(url)
-        }
-    }, [selectedFile])
+        setSelectedFile(file)
+        setPreviewUrl(file ? URL.createObjectURL(file) : null)
+    }
 
     function selectCoverForViewing() {
         if (!currentCoverImageUrl) return
 
         setSelectedPageId("cover")
         setSelectedPageImageUrl(currentCoverImageUrl)
-        setSelectedFile(null)
+        changeSelectedFile(null)
         setOriginalText("")
         setTranslatedText("")
 
@@ -112,7 +110,7 @@ export default function ProjectEditor({
         setSelectedPageId(page.id)
         setSelectedPageImageUrl(page.imageUrl)
 
-        setSelectedFile(null)
+        changeSelectedFile(null)
         setOriginalText(page.originalText)
         setTranslatedText(page.translatedText)
         setTranslationLanguage(page.translationLanguage)
@@ -142,7 +140,7 @@ export default function ProjectEditor({
                 if (previewUrl) {
                     setCurrentCoverImageUrl(previewUrl)
                 }
-                clearInput()
+                clearInput(true)
                 alert("Cover updated successfully!")
             } catch (error) {
                 console.error("Error updating cover:", error)
@@ -287,8 +285,8 @@ export default function ProjectEditor({
         }
     }
 
-    function clearInput() {
-        setSelectedFile(null)
+    function clearInput(keepPreviewUrl = false) {
+        changeSelectedFile(null, keepPreviewUrl)
         setSelectedPageId(null)
         setSelectedPageImageUrl(null)
 
@@ -389,7 +387,7 @@ export default function ProjectEditor({
     }
 
     return (
-        <main className="flex-1 p-2">
+        <main className="flex-1 min-w-0 p-2">
             <div className="flex items-center justify-between gap-2 p-2">
                 <Link
                     href="/projects/my-projects"
@@ -615,7 +613,7 @@ export default function ProjectEditor({
                             id="page-upload"
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
-                            onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+                            onChange={(e) => changeSelectedFile(e.target.files?.[0] ?? null)}
                             className="hidden"
                         />
                     </label>
@@ -675,9 +673,11 @@ export default function ProjectEditor({
                     </button>
                 </div>
 
-                {/* Page preview */}
-                <div className="w-full mt-4">
-                    <div className="flex flex-wrap w-full gap-4">
+                {/* Page preview: centered below the edit area, horizontally scrollable when it overflows.
+                    `w-max mx-auto` centers the row while it fits; once it is wider than the container,
+                    the wrapper scrolls instead (justify-center would clip the first pages). */}
+                <div className="w-full mt-4 overflow-x-auto pb-3">
+                    <div className="flex w-max mx-auto gap-4 px-4 [&>*]:shrink-0">
 
                         {currentCoverImageUrl && (
                             <div className="flex flex-col items-center gap-2 w-40">

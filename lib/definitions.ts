@@ -3,7 +3,7 @@ import * as z from 'zod'
 export type SignupFormState =
   | {
         errors?: {
-        userName?: string[];
+        username?: string[];
         email?: string[];
         password?: string[];
         confirmPassword?: string[];
@@ -37,7 +37,7 @@ export const SignupFormSchema = z.object({
 export type LoginFormState =
 | {
       errors?: {
-        userName?: string[];
+        loginID?: string[];
         password?: string[];
       };
       message?: string;
